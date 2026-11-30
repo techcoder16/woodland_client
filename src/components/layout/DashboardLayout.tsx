@@ -59,6 +59,8 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const maintenanceActive =
     location.pathname.startsWith("/maintenance") || location.pathname.startsWith("/contractors");
   const [maintenanceOpen, setMaintenanceOpen] = useState(maintenanceActive);
+  const complianceActive = location.pathname === "/compliance" || location.pathname.startsWith("/compliance/");
+  const [complianceOpen, setComplianceOpen] = useState(complianceActive);
 
   if (!isAuthenticated) {
     return <Navigate to="/" />;
@@ -179,6 +181,41 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                                 {item.badge}
                               </span>
                             )}
+                          </SidebarMenuButton>
+                        </SidebarMenuItem>
+                      );
+                    })}
+                  </React.Fragment>
+                );
+              }
+              if (label === "Compliance") {
+                const complianceItems = [
+                  { label: "Certificates", path: "/compliance" },
+                  { label: "Inspections", path: "/compliance/inspections" },
+                ];
+                return (
+                  <React.Fragment key={path}>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton
+                        onClick={() => { setComplianceOpen((open) => !open); if (!complianceActive) navigate(path); }}
+                        isActive={complianceActive}
+                        className={`group flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all duration-150 ${complianceActive ? "bg-primary/10 text-primary font-medium" : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"}`}
+                      >
+                        <Icon className="w-[18px] h-[18px]" />
+                        <span>Compliance</span>
+                        <ChevronDown className={`ml-auto h-4 w-4 transition-transform ${complianceOpen ? "rotate-180" : ""}`} />
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    {complianceOpen && complianceItems.map((item) => {
+                      const childActive = location.pathname === item.path;
+                      return (
+                        <SidebarMenuItem key={item.path}>
+                          <SidebarMenuButton
+                            onClick={() => navigate(item.path)}
+                            isActive={childActive}
+                            className={`ml-5 flex items-center rounded-lg px-3 py-2 text-xs ${childActive ? "bg-primary/10 text-primary font-medium" : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"}`}
+                          >
+                            <span>{item.label}</span>
                           </SidebarMenuButton>
                         </SidebarMenuItem>
                       );

@@ -231,6 +231,17 @@ export default function NewIncomingPayment() {
     setTicked({});
   };
 
+  // Individual: the period starts on the 1st of the chosen month, or on move-in
+  // if the tenant moved in partway through that month.
+  const periodStart = useMemo(() => {
+    const first = `${period}-01`;
+    const moveIn = occupancy?.moveInDate?.slice(0, 10);
+    return moveIn && moveIn > first && moveIn.slice(0, 7) === period ? moveIn : first;
+  }, [period, occupancy?.moveInDate]);
+  useEffect(() => {
+    if (!isBulk && payment.rentPeriodTo && payment.rentPeriodTo < periodStart) updatePayment("rentPeriodTo", "");
+  }, [periodStart, isBulk, payment.rentPeriodTo]);
+
   const allocationList = isBulk
     ? Object.entries(allocations)
         .map(([occupancyId, value]) => ({ occupancyId, period, amount: round2(Number(value || 0)) }))
@@ -281,7 +292,7 @@ export default function NewIncomingPayment() {
       paymentMethod: payment.paymentMethod,
       paymentReference: payment.paymentReference || undefined,
       notes: payment.notes || undefined,
-      rentPeriodFrom: payment.rentPeriodFrom || undefined,
+      rentPeriodFrom: isBulk ? payment.rentPeriodFrom || undefined : periodStart,
       rentPeriodTo: payment.rentPeriodTo || undefined,
       allocations: allocationList,
     });
@@ -324,12 +335,16 @@ export default function NewIncomingPayment() {
       )}
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1"><Label>Payment Date *</Label><Input type="date" value={payment.paymentDate} onChange={(e) => updatePayment("paymentDate", e.target.value)} /></div>
-        <div className="space-y-1"><Label>Rent period from</Label><Input type="date" value={payment.rentPeriodFrom} onChange={(e) => updatePayment("rentPeriodFrom", e.target.value)} /></div>
-        <div className="space-y-1">
-          <Label>Rent period to</Label>
-          <Input type="date" value={payment.rentPeriodTo} min={payment.rentPeriodFrom || undefined} onChange={(e) => updatePayment("rentPeriodTo", e.target.value)} />
-          <p className="text-xs text-muted-foreground">Left blank, the period runs over the months you allocate to.</p>
-        </div>
+        {isBulk && (
+          <>
+            <div className="space-y-1"><Label>Rent period from</Label><Input type="date" value={payment.rentPeriodFrom} onChange={(e) => updatePayment("rentPeriodFrom", e.target.value)} /></div>
+            <div className="space-y-1">
+              <Label>Rent period to</Label>
+              <Input type="date" value={payment.rentPeriodTo} min={payment.rentPeriodFrom || undefined} onChange={(e) => updatePayment("rentPeriodTo", e.target.value)} />
+              <p className="text-xs text-muted-foreground">Left blank, the period runs over the months you allocate to.</p>
+            </div>
+          </>
+        )}
         <div className="space-y-1"><Label>Amount Received (£) *</Label><Input type="number" min="0" step="0.01" value={payment.amount} onChange={(e) => updatePayment("amount", e.target.value)} /></div>
         <div className="space-y-1">
           <Label>Payment Method *</Label>
@@ -516,6 +531,13 @@ export default function NewIncomingPayment() {
             <div className="surface space-y-3 p-5 text-sm">
               <h3 className="flex items-center gap-2 font-semibold"><CheckCircle2 className="h-4 w-4 text-emerald-600" />Rent Period Information</h3>
               <div className="space-y-1"><Label>Rent Period</Label><Input type="month" value={period} onChange={(e) => changePeriod(e.target.value)} /></div>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="min-w-0 space-y-1"><Label>Rent period from</Label><Input type="date" className="px-2" value={periodStart} readOnly disabled /></div>
+                <div className="min-w-0 space-y-1">
+                  <Label>Rent period to</Label>
+                  <Input type="date" className="px-2" value={payment.rentPeriodTo} min={periodStart} onChange={(e) => updatePayment("rentPeriodTo", e.target.value)} />
+                </div>
+              </div>
               <div><p className="text-muted-foreground">Rent Due ({formatPeriod(period)})</p><p className="text-base font-semibold">{money(occupancy.rentDue)}</p></div>
               <div><p className="text-muted-foreground">Previously Received</p><p className="text-base font-semibold">{money(occupancy.previouslyReceived)}</p></div>
               <div><p className="text-muted-foreground">Outstanding</p><p className={`text-base font-semibold ${occupancy.outstanding > 0 ? "text-amber-700" : "text-emerald-700"}`}>{money(occupancy.outstanding)}</p></div>
