@@ -12,8 +12,8 @@ export function LandlordReplyCell({ job }: { job: ReplyFields }) {
   const label = responded ? "Landlord responded" : job.landlordInformedAt ? "Landlord emailed, no response yet" : undefined;
   return (
     <td className="relative w-16 min-w-[4rem] p-0" title={label} aria-label={label}>
-      {/* A thick vertical bar down the middle of the cell. */}
-      {colour && <span className={`absolute bottom-2 left-1/2 top-2 w-3 -translate-x-1/2 rounded-full ${colour}`} />}
+      {/* A thick vertical bar at the left of the cell. */}
+      {colour && <span className={`absolute bottom-2 left-1 top-2 w-3 rounded-full ${colour}`} />}
       <span className="sr-only">{label}</span>
     </td>
   );
