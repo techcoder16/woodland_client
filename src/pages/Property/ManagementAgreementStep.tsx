@@ -101,7 +101,7 @@ const ManagementAgreementStep = ({ register, watch, setValue, clearErrors, error
       <div className="p-4 w-full">
         <div className="text-lg font-medium flex justify-start underline p-5">Management Agreement</div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
           <DateField
             label="Management Date"
             value={watch("managementDate") || ""}
@@ -135,7 +135,7 @@ const ManagementAgreementStep = ({ register, watch, setValue, clearErrors, error
           />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-end mt-4">
           <InputField
             label="Rent Per Month (£)"
             name="rentPerMonth"
@@ -171,9 +171,6 @@ const ManagementAgreementStep = ({ register, watch, setValue, clearErrors, error
               clearErrors("rentPayableInAdvance");
             }}
           />
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <InputField
             label="Term (Months)"
             name="termMonths"
