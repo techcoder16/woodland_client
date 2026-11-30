@@ -242,6 +242,37 @@ export default function NewIncomingPayment() {
     if (!isBulk && payment.rentPeriodTo && payment.rentPeriodTo < periodStart) updatePayment("rentPeriodTo", "");
   }, [periodStart, isBulk, payment.rentPeriodTo]);
 
+  // With a "to" date picked, rent is worked out for those days (inclusive),
+  // pro-rated month by month like the server: nightly × nights, weekly × nights / 7,
+  // monthly × days / days in that month.
+  const DAY_MS = 86_400_000;
+  const range = useMemo(() => {
+    if (isBulk || !occupancy || !payment.rentPeriodTo || payment.rentPeriodTo < periodStart) return null;
+    const start = Date.parse(`${periodStart}T00:00:00Z`);
+    const end = Date.parse(`${payment.rentPeriodTo}T00:00:00Z`) + DAY_MS; // inclusive
+    if (Number.isNaN(start) || Number.isNaN(end)) return null;
+    const rate = Number(occupancy.rateAmount || 0);
+    let due = 0;
+    let cursor = start;
+    while (cursor < end) {
+      const d = new Date(cursor);
+      const monthStart = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
+      const monthEnd = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1);
+      const days = Math.round((Math.min(end, monthEnd) - cursor) / DAY_MS);
+      const daysInMonth = Math.round((monthEnd - monthStart) / DAY_MS);
+      due += occupancy.rateFrequency === "NIGHTLY" ? rate * days : occupancy.rateFrequency === "WEEKLY" ? (rate * days) / 7 : (rate * days) / daysInMonth;
+      cursor = Math.min(end, monthEnd);
+    }
+    return { days: Math.round((end - start) / DAY_MS), due: round2(due) };
+  }, [isBulk, occupancy, payment.rentPeriodTo, periodStart]);
+  const rentDue = range ? range.due : occupancy?.rentDue ?? 0;
+  const outstanding = range ? round2(range.due - (occupancy?.previouslyReceived ?? 0)) : occupancy?.outstanding ?? 0;
+  const fmtDay = (v: string) => new Date(`${v}T00:00:00Z`).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
+  // Picking a new range sets the amount to what that range leaves outstanding.
+  useEffect(() => {
+    if (range) setPayment((p) => ({ ...p, amount: String(Math.max(round2(range.due - (occupancy?.previouslyReceived ?? 0)), 0)) }));
+  }, [range?.due]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const allocationList = isBulk
     ? Object.entries(allocations)
         .map(([occupancyId, value]) => ({ occupancyId, period, amount: round2(Number(value || 0)) }))
@@ -538,13 +569,17 @@ export default function NewIncomingPayment() {
                   <Input type="date" className="px-2" value={payment.rentPeriodTo} min={periodStart} onChange={(e) => updatePayment("rentPeriodTo", e.target.value)} />
                 </div>
               </div>
-              <div><p className="text-muted-foreground">Rent Due ({formatPeriod(period)})</p><p className="text-base font-semibold">{money(occupancy.rentDue)}</p></div>
+              <div>
+                <p className="text-muted-foreground">{range ? `Rent Due (${fmtDay(periodStart)} – ${fmtDay(payment.rentPeriodTo)})` : `Rent Due (${formatPeriod(period)})`}</p>
+                <p className="text-base font-semibold">{money(rentDue)}</p>
+                {range && <p className="text-xs text-muted-foreground">{range.days} day{range.days === 1 ? "" : "s"} at {money(occupancy.rateAmount)} {RATE_SHORT[occupancy.rateFrequency]}</p>}
+              </div>
               <div><p className="text-muted-foreground">Previously Received</p><p className="text-base font-semibold">{money(occupancy.previouslyReceived)}</p></div>
-              <div><p className="text-muted-foreground">Outstanding</p><p className={`text-base font-semibold ${occupancy.outstanding > 0 ? "text-amber-700" : "text-emerald-700"}`}>{money(occupancy.outstanding)}</p></div>
+              <div><p className="text-muted-foreground">Outstanding</p><p className={`text-base font-semibold ${outstanding > 0 ? "text-amber-700" : "text-emerald-700"}`}>{money(outstanding)}</p></div>
               <div>
                 <p className="text-muted-foreground">Balance After This Payment</p>
-                <p className={`text-base font-semibold ${occupancy.outstanding - amountReceived > 0.005 ? "text-amber-700" : "text-emerald-700"}`}>
-                  {occupancy.outstanding - amountReceived < -0.005 ? `${money(amountReceived - occupancy.outstanding)} credit` : money(Math.max(round2(occupancy.outstanding - amountReceived), 0))}
+                <p className={`text-base font-semibold ${outstanding - amountReceived > 0.005 ? "text-amber-700" : "text-emerald-700"}`}>
+                  {outstanding - amountReceived < -0.005 ? `${money(amountReceived - outstanding)} credit` : money(Math.max(round2(outstanding - amountReceived), 0))}
                 </p>
               </div>
               {occupancy.arrears > 0 && (
@@ -672,12 +707,12 @@ export default function NewIncomingPayment() {
                     <Detail label="Property" value={occupancy.property.addressLine1} />
                     <Detail label="Occupancy Ref" value={occupancy.reference} />
                     <Detail label="Period" value={formatPeriod(period)} />
-                    <Detail label="Rent Due" value={money(occupancy.rentDue)} />
+                    <Detail label={range ? `Rent Due (${range.days} days)` : "Rent Due"} value={money(rentDue)} />
                     <Detail label="Previously Received" value={money(occupancy.previouslyReceived)} />
-                    <Detail label="Outstanding (before payment)" value={money(occupancy.outstanding)} />
+                    <Detail label="Outstanding (before payment)" value={money(outstanding)} />
                     <div className="mt-2 rounded-md bg-emerald-50 p-2">
                       <Detail label="Amount Received" value={money(amountReceived)} strong />
-                      <Detail label="New Outstanding" value={money(round2(occupancy.outstanding - amountReceived))} strong />
+                      <Detail label="New Outstanding" value={money(round2(outstanding - amountReceived))} strong />
                     </div>
                   </>
                 )}
