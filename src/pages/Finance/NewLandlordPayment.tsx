@@ -698,7 +698,7 @@ export default function NewLandlordPayment() {
                       <p className="mt-1 text-xs">Each rent period can only be paid once. Choose a different accounting period to record a payment.</p>
                     </div>
                   )}
-                  <div className="grid gap-4 sm:grid-cols-2 border-t pt-5">
+                  <div className="grid gap-4 sm:grid-cols-3 border-t pt-5">
                     <div className="space-y-2"><Label>Payment date *</Label><Input type="date" value={payment.paymentDate} onChange={(event) => updatePayment("paymentDate", event.target.value)} /></div>
                     <div className="space-y-2">
                       <Label>Rent due date</Label>
@@ -708,7 +708,7 @@ export default function NewLandlordPayment() {
                       </p>
                     </div>
                     <div className="space-y-2"><Label>Accounting period *</Label><MonthYearPicker value={payment.accountingPeriod} onChange={(value) => updatePayment("accountingPeriod", value)} /></div>
-                    <div className="space-y-2 sm:col-span-2">
+                    <div className="space-y-2 sm:col-span-3">
                       <Label>Description / notes</Label>
                       <Textarea value={payment.description} onChange={(event) => updatePayment("description", event.target.value)} placeholder="Monthly landlord payment, adjustments, or review notes" />
                     </div>
