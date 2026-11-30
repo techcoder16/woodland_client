@@ -11,9 +11,9 @@ export function LandlordReplyCell({ job }: { job: ReplyFields }) {
   const colour = job.landlordReplyUnread ? "bg-red-600" : job.landlordInformedAt ? "bg-black" : "";
   const label = job.landlordReplyUnread ? "Landlord replied: not read yet" : job.landlordInformedAt ? "Landlord emailed" : undefined;
   return (
-    <td className="relative w-20 min-w-[5rem] p-0" title={label} aria-label={label}>
-      {/* A thin horizontal line along the top of the cell. */}
-      {colour && <span className={`absolute left-2 right-2 top-0 h-1 rounded-b ${colour}`} />}
+    <td className="relative w-16 min-w-[4rem] p-0" title={label} aria-label={label}>
+      {/* A thick vertical bar down the middle of the cell. */}
+      {colour && <span className={`absolute bottom-2 left-1/2 top-2 w-1.5 -translate-x-1/2 rounded-full ${colour}`} />}
       <span className="sr-only">{label}</span>
     </td>
   );
