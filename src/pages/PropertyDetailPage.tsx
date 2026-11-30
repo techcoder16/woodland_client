@@ -164,7 +164,7 @@ export default function PropertyDetailPage() {
         {tab === "contractor-invoices" && <PropertyContractorInvoices propertyId={property.id} />}
         {tab === "notes" && <Notes view="notes" propertyId={property.id} property={property} />}
         {tab === "compliance" && <CertificatesSection propertyId={property.id} />}
-        {tab === "licences" && <LicencesSection propertyId={property.id} />}
+        {tab === "licences" && <LicencesSection propertyId={property.id} borough={property.council?.name || property.councilName || ""} />}
         {tab === "documents" && (
           <div className="space-y-8">
             {/* Management agreement and other documents first; photos and plans further down. */}

@@ -111,16 +111,16 @@ export default function ComplianceInspections() {
           </div>
 
           <div className="overflow-x-auto rounded-lg border">
-            <table className="w-full text-sm">
-              <thead className="bg-muted/40 text-left text-xs text-muted-foreground">
+            <table className="w-full text-[15px] leading-relaxed">
+              <thead className="bg-muted/40 text-left text-sm text-muted-foreground">
                 <tr>
-                  <th className="px-4 py-2.5 font-medium">Property</th>
-                  <th className="px-4 py-2.5 font-medium">Inspection type</th>
-                  <th className="px-4 py-2.5 font-medium">Date</th>
-                  <th className="px-4 py-2.5 font-medium">Report</th>
-                  <th className="px-4 py-2.5 font-medium">Notes</th>
-                  <th className="px-4 py-2.5 font-medium">Added by</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Action</th>
+                  <th className="px-5 py-4 font-medium">Property</th>
+                  <th className="px-5 py-4 font-medium">Inspection type</th>
+                  <th className="px-5 py-4 font-medium">Date</th>
+                  <th className="px-5 py-4 font-medium">Report</th>
+                  <th className="px-5 py-4 font-medium">Notes</th>
+                  <th className="px-5 py-4 font-medium">Added by</th>
+                  <th className="px-5 py-4 text-right font-medium">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -128,13 +128,13 @@ export default function ComplianceInspections() {
                   const t = typeOf(r.inspectionType);
                   return (
                     <tr key={r.id} className="border-t hover:bg-muted/30">
-                      <td className="px-4 py-2.5">
+                      <td className="px-5 py-4">
                         <span className="block font-medium">{r.property?.addressLine1 || "Unnamed property"}</span>
                         <span className="text-xs text-muted-foreground">{formatPropertyReference(r.property?.propertyNumber ?? undefined)}{r.property?.postCode ? ` · ${r.property.postCode}` : ""}</span>
                       </td>
-                      <td className="px-4 py-2.5"><Badge className={t?.className}>{t?.label ?? r.inspectionType}</Badge></td>
-                      <td className="px-4 py-2.5 whitespace-nowrap">{new Date(r.inspectionDate).toLocaleDateString("en-GB", { timeZone: "UTC", day: "2-digit", month: "short", year: "numeric" })}</td>
-                      <td className="px-4 py-2.5">
+                      <td className="px-5 py-4"><Badge className={t?.className}>{t?.label ?? r.inspectionType}</Badge></td>
+                      <td className="px-5 py-4 whitespace-nowrap">{new Date(r.inspectionDate).toLocaleDateString("en-GB", { timeZone: "UTC", day: "2-digit", month: "short", year: "numeric" })}</td>
+                      <td className="px-5 py-4">
                         {r.fileId ? (
                           <div className="flex items-center gap-1">
                             <span className="max-w-[12rem] truncate" title={r.fileName || undefined}>{r.fileName || "Report"}</span>
@@ -143,9 +143,9 @@ export default function ComplianceInspections() {
                           </div>
                         ) : "—"}
                       </td>
-                      <td className="max-w-xs px-4 py-2.5 whitespace-pre-wrap">{r.notes || "—"}</td>
-                      <td className="px-4 py-2.5 text-muted-foreground">{r.createdByName || "—"}</td>
-                      <td className="px-4 py-2.5 text-right">
+                      <td className="max-w-xs px-5 py-4 whitespace-pre-wrap">{r.notes || "—"}</td>
+                      <td className="px-5 py-4 text-muted-foreground">{r.createdByName || "—"}</td>
+                      <td className="px-5 py-4 text-right">
                         <Button size="sm" variant="outline" className="h-7" onClick={() => navigate(`/properties/${r.propertyId}?tab=inspections`)}>View</Button>
                       </td>
                     </tr>

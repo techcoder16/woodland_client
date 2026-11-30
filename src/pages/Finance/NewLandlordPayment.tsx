@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { fetchProperties } from "@/redux/dataStore/propertySlice";
 import { useAppDispatch, useAppSelector } from "@/redux/reduxHooks";
-import { get, post } from "@/helper/api";
+import { get, patch, post } from "@/helper/api";
 import { formatPropertyReference } from "@/utils/propertyReference";
 import { fetchVendors } from "@/redux/dataStore/vendorSlice";
 import { useToast } from "@/components/ui/use-toast";
@@ -306,6 +306,48 @@ export default function NewLandlordPayment() {
     setBankAccountId((remembered ?? bankAccounts.find((a) => a.isDefault) ?? bankAccounts[0]).id);
   }, [bankAccounts, selectedProperty?.landlordBankAccountId]);
   const selectedBankAccount = bankAccounts.find((a) => a.id === bankAccountId);
+
+  // Add a bank account to the landlord from here, or fill in a missing bank name.
+  const EMPTY_BANK = { bankName: "", accountName: "", sortCode: "", accountNumber: "", isDefault: false };
+  const [newBank, setNewBank] = useState<typeof EMPTY_BANK | null>(null);
+  const [bankNameDraft, setBankNameDraft] = useState("");
+  const [bankSaving, setBankSaving] = useState(false);
+  useEffect(() => setBankNameDraft(""), [bankAccountId]);
+  const reloadBanks = async (selectId?: string) => {
+    const list = await fetchVendorBankAccounts(vendorId);
+    setBankAccounts(list);
+    if (selectId) setBankAccountId(selectId);
+  };
+  const saveNewBank = async () => {
+    if (!newBank || !vendorId) return;
+    if (!newBank.bankName.trim()) return toast({ title: "Enter the bank name", variant: "destructive" });
+    if (!newBank.accountNumber.trim() || !newBank.sortCode.trim()) return toast({ title: "Enter the sort code and account number", variant: "destructive" });
+    setBankSaving(true);
+    const { data, error } = await post<VendorBankAccount>(`vendor/${vendorId}/bank-accounts`, newBank);
+    setBankSaving(false);
+    if (error || !data) return toast({ title: "Could not add the bank account", description: error?.message, variant: "destructive" });
+    setNewBank(null);
+    updatePayment("bankAccountLabel", "");
+    await reloadBanks(data.id);
+    toast({ title: "Bank account added to the landlord" });
+  };
+  const saveBankName = async () => {
+    if (!selectedBankAccount || !bankNameDraft.trim()) return;
+    setBankSaving(true);
+    const { error } = await patch(`vendor/${vendorId}/bank-accounts/${selectedBankAccount.id}`, { bankName: bankNameDraft.trim() });
+    setBankSaving(false);
+    if (error) return toast({ title: "Could not save the bank name", description: error.message, variant: "destructive" });
+    await reloadBanks(selectedBankAccount.id);
+  };
+  const makeLandlordDefault = async () => {
+    if (!selectedBankAccount) return;
+    setBankSaving(true);
+    const { error } = await post(`vendor/${vendorId}/bank-accounts/${selectedBankAccount.id}/default`, {});
+    setBankSaving(false);
+    if (error) return toast({ title: "Could not change the default bank", description: error.message, variant: "destructive" });
+    await reloadBanks(selectedBankAccount.id);
+    toast({ title: "Landlord default bank updated" });
+  };
 
   // What the bank account box shows by default; saved unless the user types their own.
   const defaultBankLabel = selectedBankAccount
@@ -767,22 +809,49 @@ export default function NewLandlordPayment() {
                       <div className="space-y-2"><Label>Payment method</Label><Input value={payment.paymentMethod} onChange={(event) => updatePayment("paymentMethod", event.target.value)} /></div>
                       <div className="space-y-2">
                         <Label>Bank account</Label>
-                        {bankAccounts.length > 0 ? (
-                          <select
-                            className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
-                            value={bankAccountId}
-                            onChange={(event) => { setBankAccountId(event.target.value); updatePayment("bankAccountLabel", ""); }}
-                          >
-                            {bankAccounts.map((a) => (
-                              <option key={a.id} value={a.id}>{bankAccountLabel(a)}{a.isDefault ? " — default" : ""}</option>
-                            ))}
-                          </select>
-                        ) : (
-                          <Input
-                            placeholder="Landlord account"
-                            value={payment.bankAccountLabel || defaultBankLabel}
-                            onChange={(event) => updatePayment("bankAccountLabel", event.target.value)}
-                          />
+                        <select
+                          className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                          value={newBank ? "__new" : bankAccountId}
+                          disabled={!vendorId}
+                          onChange={(event) => {
+                            if (event.target.value === "__new") { setNewBank({ ...EMPTY_BANK, isDefault: !bankAccounts.length }); return; }
+                            setNewBank(null);
+                            setBankAccountId(event.target.value);
+                            updatePayment("bankAccountLabel", "");
+                          }}
+                        >
+                          {!bankAccounts.length && !newBank && <option value="">No bank account on file for this landlord</option>}
+                          {bankAccounts.map((a) => (
+                            <option key={a.id} value={a.id}>{a.bankName || "Bank name missing"}{a.accountName ? ` · ${a.accountName}` : ""} ({a.sortCode || "-"} | {a.accountNumber || "-"}){a.isDefault ? " — landlord default" : ""}</option>
+                          ))}
+                          <option value="__new">+ Add bank account…</option>
+                        </select>
+                        {newBank && (
+                          <div className="space-y-2 rounded-md border p-3">
+                            <div className="grid gap-2 sm:grid-cols-2">
+                              <Input placeholder="Bank name *" value={newBank.bankName} onChange={(e) => setNewBank({ ...newBank, bankName: e.target.value })} />
+                              <Input placeholder="Account name" value={newBank.accountName} onChange={(e) => setNewBank({ ...newBank, accountName: e.target.value })} />
+                              <Input placeholder="Sort code *" value={newBank.sortCode} onChange={(e) => setNewBank({ ...newBank, sortCode: e.target.value })} />
+                              <Input placeholder="Account number *" value={newBank.accountNumber} onChange={(e) => setNewBank({ ...newBank, accountNumber: e.target.value })} />
+                            </div>
+                            <label className="flex items-center gap-2 text-xs">
+                              <input type="checkbox" checked={newBank.isDefault || !bankAccounts.length} disabled={!bankAccounts.length} onChange={(e) => setNewBank({ ...newBank, isDefault: e.target.checked })} />
+                              Make this the landlord's default bank
+                            </label>
+                            <div className="flex gap-2">
+                              <Button type="button" size="sm" onClick={saveNewBank} disabled={bankSaving}>{bankSaving ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : <Plus className="mr-1 h-3 w-3" />}Save bank account</Button>
+                              <Button type="button" size="sm" variant="ghost" onClick={() => setNewBank(null)}>Cancel</Button>
+                            </div>
+                          </div>
+                        )}
+                        {!newBank && selectedBankAccount && !selectedBankAccount.bankName && (
+                          <div className="flex gap-2">
+                            <Input placeholder="Bank name (missing — add it)" value={bankNameDraft} onChange={(e) => setBankNameDraft(e.target.value)} />
+                            <Button type="button" size="sm" className="h-10" onClick={saveBankName} disabled={bankSaving || !bankNameDraft.trim()}>Save</Button>
+                          </div>
+                        )}
+                        {!newBank && selectedBankAccount && !selectedBankAccount.isDefault && (
+                          <button type="button" className="text-xs text-primary underline" onClick={makeLandlordDefault} disabled={bankSaving}>Make this the landlord's default bank</button>
                         )}
                         {selectedBankAccount && selectedProperty?.landlordBankAccountId === selectedBankAccount.id ? (
                           <p className="text-xs text-emerald-700">Default bank for this property.</p>

@@ -193,7 +193,7 @@ function App() {
                       <ComplianceOverview />
                     </ComplianceRoute>
                   } />
-                  <Route path="/compliance/inspections" element={
+                  <Route path="/inspections" element={
                     <ComplianceRoute>
                       <ComplianceInspections />
                     </ComplianceRoute>
