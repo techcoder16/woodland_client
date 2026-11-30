@@ -520,7 +520,6 @@ export default function NewLandlordPayment() {
         ["Property", `${formatPropertyReference((selectedProperty as any)?.propertyNumber)} · ${selectedProperty?.addressLine1 || "-"}`],
         ["Payment date", new Date(payment.paymentDate).toLocaleDateString("en-GB")],
         ["Accounting period", payment.accountingPeriod],
-        ["Payment method", payment.paymentMethod],
         ["Payment reference", reference || "Auto-generated on save"],
         ["Documents", `${documents.length} attached`],
       ],
@@ -826,7 +825,6 @@ export default function NewLandlordPayment() {
                   <div className="space-y-4 border-t pt-5">
                     <h2 className="font-semibold">Payment Method</h2>
                     <div className="grid gap-4 sm:grid-cols-2">
-                      <div className="space-y-2"><Label>Payment method</Label><Input value={payment.paymentMethod} onChange={(event) => updatePayment("paymentMethod", event.target.value)} /></div>
                       <div className="space-y-2">
                         <Label>Bank account</Label>
                         <select
@@ -932,7 +930,6 @@ export default function NewLandlordPayment() {
                   <div><p className="text-muted-foreground">Contractual rent</p><p className="font-medium">{money(payment.contractualRent)}</p></div>
                   <div><p className="text-muted-foreground">Adjustments ({adjustments.length})</p><p className="font-medium text-red-600">{money(adjustmentTotal)}</p></div>
                   <div><p className="text-muted-foreground">Net payable</p><p className="font-semibold text-emerald-600">{money(netPayable)}</p></div>
-                  <div><p className="text-muted-foreground">Payment method</p><p className="font-medium">{payment.paymentMethod}</p></div>
                   <div><p className="text-muted-foreground">Documents</p><p className="font-medium">{documents.length} attached</p></div>
                   <div><p className="text-muted-foreground">Payment reference</p><p className="font-mono font-medium">{typedReference || referencePreview || "Auto-generated on save"}</p></div>
                 </div>
