@@ -601,13 +601,15 @@ export function CertificatesSection({ propertyId }: { propertyId: string }) {
 }
 
 /** Every property licence (Council / Selective / HMO) held for this property, with add and delete. */
-export function LicencesSection({ propertyId }: { propertyId: string }) {
+export function LicencesSection({ propertyId, borough = "" }: { propertyId: string; borough?: string }) {
   const [docs, setDocs] = useState<ComplianceDoc[]>([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
-  const empty = { licenceType: "", borough: "", startDate: "", expiryDate: "", notes: "" };
+  // The council / borough comes from the property, so a new licence starts with it.
+  const empty = { licenceType: "", borough, startDate: "", expiryDate: "", notes: "" };
   const [form, setForm] = useState(empty);
+  useEffect(() => { setForm((f) => (f.borough ? f : { ...f, borough })); }, [borough]);
   const [file, setFile] = useState<File | null>(null);
 
   const load = async () => {
@@ -708,7 +710,11 @@ export function LicencesSection({ propertyId }: { propertyId: string }) {
                 <SelectContent>{LICENCE_TYPES.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}</SelectContent>
               </Select>
             </div>
-            <div className="space-y-1"><Label>Council / Borough</Label><Input value={form.borough} onChange={(e) => setForm((f) => ({ ...f, borough: e.target.value }))} placeholder="Council that issued it" /></div>
+            <div className="space-y-1">
+              <Label>Council / Borough</Label>
+              <Input value={form.borough} onChange={(e) => setForm((f) => ({ ...f, borough: e.target.value }))} placeholder="Council that issued it" />
+              <p className="text-xs text-muted-foreground">{borough ? "Taken from the property's council." : "No council set on this property — enter it, or set it on the property."}</p>
+            </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1"><Label>Start date</Label><Input type="date" value={form.startDate} onChange={(e) => setForm((f) => ({ ...f, startDate: e.target.value }))} /></div>
               <div className="space-y-1"><Label>Expiry date</Label><Input type="date" value={form.expiryDate} onChange={(e) => setForm((f) => ({ ...f, expiryDate: e.target.value }))} /></div>
