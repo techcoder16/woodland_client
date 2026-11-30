@@ -289,30 +289,48 @@ export default function NewLandlordPayment() {
   // the property when the payment is saved.
   const [bankAccounts, setBankAccounts] = useState<VendorBankAccount[]>([]);
   const [bankAccountId, setBankAccountId] = useState("");
-  const [makePropertyDefault, setMakePropertyDefault] = useState(false);
+  const [makePropertyDefault] = useState(false);
+  const [banksLoaded, setBanksLoaded] = useState(false);
+  // The property's own default bank; updated straight away when changed here.
+  const [propertyDefaultId, setPropertyDefaultId] = useState<string | null>(null);
+  useEffect(() => setPropertyDefaultId(selectedProperty?.landlordBankAccountId ?? null), [selectedProperty?.id, selectedProperty?.landlordBankAccountId]);
   useEffect(() => {
     setBankAccounts([]);
     setBankAccountId("");
+    setBanksLoaded(false);
     if (!vendorId) return;
     let cancelled = false;
     fetchVendorBankAccounts(vendorId).then((list) => {
-      if (!cancelled) setBankAccounts(list);
+      if (cancelled) return;
+      setBankAccounts(list);
+      setBanksLoaded(true);
     });
     return () => { cancelled = true; };
   }, [vendorId]);
   useEffect(() => {
     if (!bankAccounts.length) return;
-    const remembered = bankAccounts.find((a) => a.id === selectedProperty?.landlordBankAccountId);
+    const remembered = bankAccounts.find((a) => a.id === propertyDefaultId);
     setBankAccountId((remembered ?? bankAccounts.find((a) => a.isDefault) ?? bankAccounts[0]).id);
-  }, [bankAccounts, selectedProperty?.landlordBankAccountId]);
+  }, [bankAccounts, propertyDefaultId]);
   const selectedBankAccount = bankAccounts.find((a) => a.id === bankAccountId);
 
   // Add a bank account to the landlord from here, or fill in a missing bank name.
-  const EMPTY_BANK = { bankName: "", accountName: "", sortCode: "", accountNumber: "", isDefault: false };
+  const EMPTY_BANK = { bankName: "", accountName: "", sortCode: "", accountNumber: "", isDefault: false, forProperty: true };
   const [newBank, setNewBank] = useState<typeof EMPTY_BANK | null>(null);
   const [bankNameDraft, setBankNameDraft] = useState("");
   const [bankSaving, setBankSaving] = useState(false);
   useEffect(() => setBankNameDraft(""), [bankAccountId]);
+  // No bank on file: open the add form straight away.
+  useEffect(() => {
+    if (banksLoaded && !bankAccounts.length && vendorId) setNewBank((b) => b ?? { ...EMPTY_BANK, isDefault: true });
+  }, [banksLoaded, bankAccounts.length, vendorId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const setAsPropertyDefault = async (accountId: string, quiet = false) => {
+    if (!selectedProperty?.id || !vendorId) return;
+    const { error } = await post(`vendor/${vendorId}/bank-accounts/${accountId}/property-default`, { propertyId: selectedProperty.id });
+    if (error) return toast({ title: "Could not set the property's default bank", description: error.message, variant: "destructive" });
+    setPropertyDefaultId(accountId);
+    if (!quiet) toast({ title: "Default bank set for this property" });
+  };
   const reloadBanks = async (selectId?: string) => {
     const list = await fetchVendorBankAccounts(vendorId);
     setBankAccounts(list);
@@ -323,9 +341,11 @@ export default function NewLandlordPayment() {
     if (!newBank.bankName.trim()) return toast({ title: "Enter the bank name", variant: "destructive" });
     if (!newBank.accountNumber.trim() || !newBank.sortCode.trim()) return toast({ title: "Enter the sort code and account number", variant: "destructive" });
     setBankSaving(true);
-    const { data, error } = await post<VendorBankAccount>(`vendor/${vendorId}/bank-accounts`, newBank);
+    const { forProperty, ...bankFields } = newBank;
+    const { data, error } = await post<VendorBankAccount>(`vendor/${vendorId}/bank-accounts`, bankFields);
+    if (error || !data) { setBankSaving(false); return toast({ title: "Could not add the bank account", description: error?.message, variant: "destructive" }); }
+    if (forProperty) await setAsPropertyDefault(data.id, true);
     setBankSaving(false);
-    if (error || !data) return toast({ title: "Could not add the bank account", description: error?.message, variant: "destructive" });
     setNewBank(null);
     updatePayment("bankAccountLabel", "");
     await reloadBanks(data.id);
@@ -820,7 +840,7 @@ export default function NewLandlordPayment() {
                             updatePayment("bankAccountLabel", "");
                           }}
                         >
-                          {!bankAccounts.length && !newBank && <option value="">No bank account on file for this landlord</option>}
+                          {!bankAccounts.length && !newBank && <option value="">{banksLoaded ? "No bank account on file — add one below" : "Loading bank accounts…"}</option>}
                           {bankAccounts.map((a) => (
                             <option key={a.id} value={a.id}>{a.bankName || "Bank name missing"}{a.accountName ? ` · ${a.accountName}` : ""} ({a.sortCode || "-"} | {a.accountNumber || "-"}){a.isDefault ? " — landlord default" : ""}</option>
                           ))}
@@ -838,9 +858,15 @@ export default function NewLandlordPayment() {
                               <input type="checkbox" checked={newBank.isDefault || !bankAccounts.length} disabled={!bankAccounts.length} onChange={(e) => setNewBank({ ...newBank, isDefault: e.target.checked })} />
                               Make this the landlord's default bank
                             </label>
+                            {selectedProperty?.id && (
+                              <label className="flex items-center gap-2 text-xs">
+                                <input type="checkbox" checked={newBank.forProperty} onChange={(e) => setNewBank({ ...newBank, forProperty: e.target.checked })} />
+                                Default bank for this property
+                              </label>
+                            )}
                             <div className="flex gap-2">
                               <Button type="button" size="sm" onClick={saveNewBank} disabled={bankSaving}>{bankSaving ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : <Plus className="mr-1 h-3 w-3" />}Save bank account</Button>
-                              <Button type="button" size="sm" variant="ghost" onClick={() => setNewBank(null)}>Cancel</Button>
+                              {bankAccounts.length > 0 && <Button type="button" size="sm" variant="ghost" onClick={() => setNewBank(null)}>Cancel</Button>}
                             </div>
                           </div>
                         )}
@@ -853,13 +879,10 @@ export default function NewLandlordPayment() {
                         {!newBank && selectedBankAccount && !selectedBankAccount.isDefault && (
                           <button type="button" className="text-xs text-primary underline" onClick={makeLandlordDefault} disabled={bankSaving}>Make this the landlord's default bank</button>
                         )}
-                        {selectedBankAccount && selectedProperty?.landlordBankAccountId === selectedBankAccount.id ? (
+                        {!newBank && selectedBankAccount && propertyDefaultId === selectedBankAccount.id ? (
                           <p className="text-xs text-emerald-700">Default bank for this property.</p>
-                        ) : selectedBankAccount ? (
-                          <label className="flex items-center gap-2 text-xs">
-                            <input type="checkbox" checked={makePropertyDefault} onChange={(event) => setMakePropertyDefault(event.target.checked)} />
-                            Make this the default bank for this property (used on every payment for it)
-                          </label>
+                        ) : !newBank && selectedBankAccount && selectedProperty?.id ? (
+                          <button type="button" className="block text-xs text-primary underline" onClick={() => void setAsPropertyDefault(selectedBankAccount.id)}>Set as default bank for this property</button>
                         ) : null}
                       </div>
                       <div className="space-y-2">
