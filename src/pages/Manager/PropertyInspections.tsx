@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { del, get, post } from "@/helper/api";
 import { openStoredFile, uploadFileOnce } from "@/helper/fileUpload";
 
-const INSPECTION_TYPES = [
+export const INSPECTION_TYPES = [
   { value: "ROUTINE", label: "Routine", className: "bg-slate-100 text-slate-700" },
   { value: "COMPLIANCE", label: "Compliance", className: "bg-blue-100 text-blue-700" },
   { value: "COUNCIL", label: "Council", className: "bg-violet-100 text-violet-700" },
@@ -20,7 +20,7 @@ const INSPECTION_TYPES = [
 ];
 // Older inspections were saved as one combined type.
 const LEGACY_TYPES = [{ value: "COUNCIL_WARNING", label: "Council warning", className: "bg-red-100 text-red-700" }];
-const typeOf = (v: string) => [...INSPECTION_TYPES, ...LEGACY_TYPES].find((t) => t.value === v);
+export const typeOf = (v: string) => [...INSPECTION_TYPES, ...LEGACY_TYPES].find((t) => t.value === v);
 
 type Inspection = {
   id: string;

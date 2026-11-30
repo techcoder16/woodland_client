@@ -46,6 +46,7 @@ const WoodlandOcr = lazyRetry(() => import("./pages/Finance/WoodlandOcr"));
 const IncomingPayments = lazyRetry(() => import("./pages/Finance/IncomingPayments"));
 const NewIncomingPayment = lazyRetry(() => import("./pages/Finance/NewIncomingPayment"));
 const ComplianceOverview = lazyRetry(() => import("./pages/Compliance/ComplianceOverview"));
+const ComplianceInspections = lazyRetry(() => import("./pages/Compliance/ComplianceInspections"));
 const Free = lazyRetry(() => import("./pages/Free"));
 const AdminDashboard = lazyRetry(() => import("./pages/SimpleAdminDashboard"));
 const CreateUser = lazyRetry(() => import("./pages/admin/CreateUser"));
@@ -190,6 +191,11 @@ function App() {
                   <Route path="/compliance" element={
                     <ComplianceRoute>
                       <ComplianceOverview />
+                    </ComplianceRoute>
+                  } />
+                  <Route path="/compliance/inspections" element={
+                    <ComplianceRoute>
+                      <ComplianceInspections />
                     </ComplianceRoute>
                   } />
                   <Route path="/finance/incoming-payments" element={
