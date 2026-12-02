@@ -133,10 +133,10 @@ export default function NewLandlordPayment() {
     () => (fetchedVendor?.id === vendorId ? fetchedVendor : vendors.find((vendor: any) => vendor.id === vendorId)),
     [fetchedVendor, vendors, vendorId],
   );
-  // Picking a property fills in its landlord when none is chosen yet.
+  // Picking a property fills in its landlord.
   useEffect(() => {
     const owner = selectedProperty?.vendorId || selectedProperty?.vendor?.id;
-    if (owner && !vendorId) setVendorId(owner);
+    if (owner && owner !== vendorId) setVendorId(owner);
   }, [selectedProperty?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Contractual rent = the property's "Rent per month" (Management Agreement
@@ -686,15 +686,14 @@ export default function NewLandlordPayment() {
                     label="Landlord *"
                     value={vendorId}
                     selectedLabel={selectedVendor ? `${selectedVendor.firstName ?? ""} ${selectedVendor.lastName ?? ""}`.trim() || selectedVendor.email : undefined}
-                    onChange={(id) => { setVendorId(id); setPropertyId(""); }}
+                    onChange={(id) => { if (id !== vendorId) { setVendorId(id); setPropertyId(""); } }}
                   />
                   <PropertyPicker
                     label="Property *"
                     value={propertyId}
                     onChange={setPropertyId}
-                    vendorId={vendorId}
-                    disabled={!vendorId}
-                    placeholder={vendorId ? "Search and select a property..." : "Select a landlord first"}
+                    vendorId={vendorId || undefined}
+                    placeholder="Search by address, postcode or landlord..."
                   />
                 </div>
 
