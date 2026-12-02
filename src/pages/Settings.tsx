@@ -15,8 +15,6 @@ import { patch } from "@/helper/api";
 import { Switch } from "@/components/ui/switch";
 import { isCountryUnlocked, setCountryUnlocked } from "@/lib/countrySetting";
 import MaintenanceSettingsCard from "@/components/settings/MaintenanceSettingsCard";
-import CouncilCustomers from "@/pages/Occupancy/CouncilCustomers";
-import { useSearchParams } from "react-router-dom";
 
 // Converts between the "H S% L%" strings the CSS custom properties use and
 // the hex format a native <input type="color"> swatch needs.
@@ -65,8 +63,7 @@ const Settings = () => {
   const { isAdmin } = usePermissions();
   const { fontId, setFontId, options: fontOptions } = useFont();
   const { brandColors, setBrandColors, resetBrandColors } = useTheme();
-  const [searchParams] = useSearchParams();
-  const [activeTab, setActiveTab] = useState(searchParams.get("tab") || "profile");
+  const [activeTab, setActiveTab] = useState("profile");
   const [profileValues, setProfileValues] = useState({
     id: "user-unique-id", // Provide user id from your auth context/state
     first_name: "Admin",
@@ -164,7 +161,6 @@ const user = await DEFAULT_COOKIE_GETTER("user");
           <TabsList className="mb-8">
             <TabsTrigger value="profile">Profile</TabsTrigger>
             <TabsTrigger value="security">Security</TabsTrigger>
-            <TabsTrigger value="councils">Councils</TabsTrigger>
             {isAdmin && <TabsTrigger value="general">General</TabsTrigger>}
             {isAdmin && <TabsTrigger value="maintenance">Maintenance</TabsTrigger>}
             {isAdmin && <TabsTrigger value="appearance">Appearance</TabsTrigger>}
@@ -224,10 +220,6 @@ const user = await DEFAULT_COOKIE_GETTER("user");
                 </CardContent>
               </Card>
             </div>
-          </TabsContent>
-
-          <TabsContent value="councils">
-            <CouncilCustomers embedded />
           </TabsContent>
 
           {/* Security Tab */}
