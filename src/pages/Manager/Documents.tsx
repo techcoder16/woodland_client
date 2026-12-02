@@ -44,13 +44,12 @@ function shortStatus(expiryDate?: string) {
 
 // Property licence options when uploading.
 export const LICENCE_TYPES = [
-  { value: "COUNCIL", label: "Council Licence" },
   { value: "SELECTIVE", label: "Selective Licence" },
   { value: "ADDITIONAL", label: "Additional Licence" },
   { value: "HMO", label: "HMO Licence" },
   { value: "EXEMPTION", label: "Exemption" },
 ];
-export const LICENCE_LABELS: Record<string, string> = Object.fromEntries(LICENCE_TYPES.map((t) => [t.value, t.label]));
+export const LICENCE_LABELS: Record<string, string> = { COUNCIL: "Council Licence", ...Object.fromEntries(LICENCE_TYPES.map((t) => [t.value, t.label])) };
 
 // Energy performance grades on an EPC (A is best).
 export const EPC_GRADES = ["A", "B", "C", "D", "E", "F", "G"];

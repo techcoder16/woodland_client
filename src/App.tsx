@@ -63,7 +63,6 @@ const PartyResetPassword = lazyRetry(() => import("./pages/PartyResetPassword"))
 const OccupancyList = lazyRetry(() => import("./pages/Occupancy/OccupancyList"));
 const CreateOccupancy = lazyRetry(() => import("./pages/Occupancy/CreateOccupancy"));
 const OccupancyDetail = lazyRetry(() => import("./pages/Occupancy/OccupancyDetail"));
-const CouncilCustomers = lazyRetry(() => import("./pages/Occupancy/CouncilCustomers"));
 const OccupierDashboard = lazyRetry(() => import("./pages/OccupierDashboard"));
 
 // Incoming payments are open to Super User, Admin and Finance by role,
@@ -244,7 +243,7 @@ function App() {
                   } />
                   <Route path="/council-customers" element={
                     <ProtectedRoute route="/council-customers">
-                      <CouncilCustomers />
+                      <Navigate to="/settings?tab=councils" replace />
                     </ProtectedRoute>
                   } />
 

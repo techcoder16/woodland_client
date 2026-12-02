@@ -28,7 +28,6 @@ import {
   Wrench,
   ChevronDown,
   KeyRound,
-  Landmark,
   ShieldCheck,
   ClipboardList,
   ClipboardCheck,
@@ -91,7 +90,6 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     { label: "Compliance", path: "/compliance", icon: ShieldCheck },
     { label: "Licences", path: "/licences", icon: FileBadge },
     { label: "Occupiers", path: "/tenants", icon: CircleUser },
-    { label: "Councils", path: "/council-customers", icon: Landmark },
     { label: "Settings", path: "/settings", icon: Settings },
   ];
 
