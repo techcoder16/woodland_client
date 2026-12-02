@@ -26,7 +26,7 @@ const DocumentsCertificates = ({
   return (
     <div className="w-full">
       <div className="p-4 w-full">
-        <div className="text-lg font-medium flex justify-start underline p-5">Photographs & Floor Plans</div>
+        <div className="text-lg font-medium flex justify-start underline p-5">Photographs, Floor Plans & Videos</div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 px-3">
           <FileUploadField
             label="Photographs"
@@ -50,11 +50,22 @@ const DocumentsCertificates = ({
             error={errors?.floorPlanFileIds?.message?.toString()}
             upload={{ category: "floor-plan", entityType: "property", entityId: propertyId, propertyId }}
           />
+          <FileUploadField
+            label="Videos"
+            name="videoFileIds"
+            accept="video/*"
+            multiple
+            register={register}
+            setValue={setValue}
+            watch={watch}
+            error={errors?.videoFileIds?.message?.toString()}
+            upload={{ category: "property-video", entityType: "property", entityId: propertyId, propertyId }}
+          />
         </div>
       </div>
 
       {certificateDrafts && onCertificateDraftsChange && (
-        <ImportantCertificates drafts={certificateDrafts} onDraftsChange={onCertificateDraftsChange} communal={!!watch("communal")} />
+        <ImportantCertificates drafts={certificateDrafts} onDraftsChange={onCertificateDraftsChange} communal={!!watch("communal")} council={watch("councilName") || ""} />
       )}
     </div>
   );

@@ -13,7 +13,7 @@ export function buildPropertyPayload(data: Record<string, any>, isDraft: boolean
   for (const [key, value] of Object.entries(data)) {
     if (key === "propertyStatus" || key === "id") continue;
 
-    if (key === "attachmentFileIds" || key === "photographFileIds" || key === "floorPlanFileIds") {
+    if (key === "attachmentFileIds" || key === "photographFileIds" || key === "floorPlanFileIds" || key === "videoFileIds") {
       payload[key] = Array.isArray(value) ? value.filter((v) => typeof v === "string" && v) : [];
     } else if (key === "rooms") {
       let rooms = value;

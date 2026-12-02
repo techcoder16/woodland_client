@@ -47,6 +47,7 @@ const IncomingPayments = lazyRetry(() => import("./pages/Finance/IncomingPayment
 const NewIncomingPayment = lazyRetry(() => import("./pages/Finance/NewIncomingPayment"));
 const ComplianceOverview = lazyRetry(() => import("./pages/Compliance/ComplianceOverview"));
 const ComplianceInspections = lazyRetry(() => import("./pages/Compliance/ComplianceInspections"));
+const ComplianceLicences = lazyRetry(() => import("./pages/Compliance/ComplianceLicences"));
 const Free = lazyRetry(() => import("./pages/Free"));
 const AdminDashboard = lazyRetry(() => import("./pages/SimpleAdminDashboard"));
 const CreateUser = lazyRetry(() => import("./pages/admin/CreateUser"));
@@ -191,6 +192,11 @@ function App() {
                   <Route path="/compliance" element={
                     <ComplianceRoute>
                       <ComplianceOverview />
+                    </ComplianceRoute>
+                  } />
+                  <Route path="/licences" element={
+                    <ComplianceRoute>
+                      <ComplianceLicences />
                     </ComplianceRoute>
                   } />
                   <Route path="/inspections" element={

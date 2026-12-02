@@ -17,7 +17,6 @@ const DOC_TYPES = [
   { value: "EPC", label: "EPC" },
   { value: "PROPERTY_LICENSE", label: "Property License" },
   { value: "FIRE_RISK_ASSESSMENT", label: "Fire Risk Assessment" },
-  { value: "INSURANCE", label: "Insurance Certificate" },
   { value: "OTHER", label: "Other" },
 ];
 

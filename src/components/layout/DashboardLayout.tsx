@@ -32,6 +32,7 @@ import {
   ShieldCheck,
   ClipboardList,
   ClipboardCheck,
+  FileBadge,
 } from "lucide-react";
 import { Button } from "../ui/button";
 import logo from "@/assets/logo.png";
@@ -88,6 +89,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     { label: "Finance", path: "/finance/landlord-payments", icon: Wallet },
     { label: "Inspections", path: "/inspections", icon: ClipboardCheck },
     { label: "Compliance", path: "/compliance", icon: ShieldCheck },
+    { label: "Licences", path: "/licences", icon: FileBadge },
     { label: "Occupiers", path: "/tenants", icon: CircleUser },
     { label: "Councils", path: "/council-customers", icon: Landmark },
     { label: "Settings", path: "/settings", icon: Settings },
@@ -99,7 +101,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     if (isAdmin) return true;
 
     // Compliance goes by role (Super User / Admin), not screen permission.
-    if (item.label === "Compliance" || item.label === "Inspections") return canViewCompliance;
+    if (item.label === "Compliance" || item.label === "Inspections" || item.label === "Licences") return canViewCompliance;
 
     // Maintenance holds the Jobs and Contractors tabs.
     if (item.label === "Maintenance") {

@@ -41,7 +41,8 @@ export const fetchProperties = createAsyncThunk(
       postCode,
       country,
       propertyStatus,
-    }: { page: number; search: string; category?: string; status?: string; postCode?: string; country?: string; propertyStatus?: string },
+      occupancyState,
+    }: { page: number; search: string; category?: string; status?: string; postCode?: string; country?: string; propertyStatus?: string; occupancyState?: string },
     { rejectWithValue }
   ) => {
     try {
@@ -52,7 +53,7 @@ export const fetchProperties = createAsyncThunk(
         category ? `&category=${category}` : ""
       }${status ? `&status=${status}` : ""}${postCode ? `&postCode=${postCode}` : ""}${
         country ? `&country=${country}` : ""
-      }${propertyStatus ? `&propertyStatus=${propertyStatus}` : ""}`;
+      }${propertyStatus ? `&propertyStatus=${propertyStatus}` : ""}${occupancyState ? `&occupancyState=${occupancyState}` : ""}`;
       const data:any = await getApi("properties", params, headers);
       return { items: data?.items ?? [], totalPages: data?.totalPages ?? 1 };
     } catch (error: any) {

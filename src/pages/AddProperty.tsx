@@ -282,7 +282,8 @@ const AddProperty = () => {
     form.clearErrors();
     // Persist as a draft on every step so uploaded files, certificates, notes and the
     // management agreement are never lost by leaving the page before the final Save.
-    await onSubmit(form.getValues(), true, true);
+    // A failed save (e.g. this postcode and address already exist) keeps you on this step.
+    if (!(await onSubmit(form.getValues(), true, true))) return;
     setCurrentStep((prev) => prev + 1);
   };
 
@@ -307,7 +308,7 @@ const AddProperty = () => {
       return;
     }
     form.clearErrors();
-    await onSubmit(form.getValues(), true, true);
+    if (!(await onSubmit(form.getValues(), true, true))) return;
     setCurrentStep(index);
   };
 

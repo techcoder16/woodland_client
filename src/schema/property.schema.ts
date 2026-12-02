@@ -19,6 +19,8 @@ z.object({
   bathrooms: z.union([z.string(), z.number()]).nullable().default(null).describe("Number of bathrooms."),
   receptions: z.union([z.string(), z.number()]).nullable().default(null).describe("Number of receptions."),
   floorNumber: z.union([z.string(), z.number()]).nullable().default(null).describe("Floor number."),
+  floorLevel: z.string().nullable().optional(),
+  videoFileIds: z.array(z.string()).optional().default([]),
   steps: z.union([z.string(), z.number()]).nullable().default(null).describe("Number of steps."),
   bedroomsGround: z.union([z.string(), z.number()]).nullable().default(null).describe("Bedrooms on the ground floor."),
   bedroomsFirst: z.union([z.string(), z.number()]).nullable().default(null).describe("Bedrooms on the first floor."),
@@ -32,7 +34,11 @@ z.object({
   lift: z.boolean().nullable().default(false).describe("Lift."),
   gas: z.boolean().nullable().default(false).describe("Gas."),
   price: z.string().nullable().default(null).describe("Price is required."),
-  postCode: z.string().nullable().default(null).describe("Postcode is required."),
+  // UK postcode, checked whenever one is entered (Add and Edit alike).
+  postCode: z.string().nullable().default(null).refine(
+    (v) => !v || !v.trim() || /^[A-Z]{1,2}[0-9][A-Z0-9]?\s*[0-9][A-Z]{2}$/i.test(v.trim()),
+    { message: "Enter a valid UK postcode, e.g. IG11 9XH." },
+  ),
   propertyNo: z.string().nullable().default(null).describe("Property number is required."),
 
   addressLine1: z.string({ required_error: "Address Line 1 is required." }).min(1, "Address Line 1 cannot be empty."),
@@ -56,7 +62,8 @@ z.object({
   termMonths: z.string().nullable().optional(),
 
   status: z.string().nullable().default(null).describe("Status is required."),
-  vendor: z.string().nullable().default(null).refine((val) => !!val, { message: "Landlord is required." }),
+  // Landlord is optional on Add and Edit (client request).
+  vendor: z.string().nullable().default(null).optional(),
   rooms: z.array(roomSchema).optional(),
   attachmentFileIds: z.array(z.string()).optional().default([]),
   propertyStatus: z.enum(["DRAFT", "PUBLISHED"]).default("DRAFT").optional(),
