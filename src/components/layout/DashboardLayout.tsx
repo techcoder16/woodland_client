@@ -60,6 +60,8 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const maintenanceActive =
     location.pathname.startsWith("/maintenance") || location.pathname.startsWith("/contractors");
   const [maintenanceOpen, setMaintenanceOpen] = useState(maintenanceActive);
+  const settingsActive = location.pathname.startsWith("/settings") || location.pathname.startsWith("/council-customers");
+  const [settingsOpen, setSettingsOpen] = useState(settingsActive);
 
   if (!isAuthenticated) {
     return <Navigate to="/" />;
@@ -137,6 +139,41 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         <SidebarContent>
           <SidebarMenu className="px-2 mt-4 space-y-0.5">
             {menuItems.map(({ label, path, icon: Icon }) => {
+              if (label === "Settings") {
+                const settingsItems = [
+                  { label: "General", path: "/settings" },
+                  { label: "Councils", path: "/council-customers" },
+                ].filter((item) => isAdmin || item.path === "/settings" || canAccess(item.path));
+                return (
+                  <React.Fragment key={path}>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton
+                        onClick={() => { setSettingsOpen((open) => !open); if (!settingsActive) navigate("/settings"); }}
+                        isActive={settingsActive}
+                        className={`group flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all duration-150 ${settingsActive ? "bg-primary/10 text-primary font-medium" : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"}`}
+                      >
+                        <Icon className="w-[18px] h-[18px]" />
+                        <span>Settings</span>
+                        <ChevronDown className={`ml-auto h-4 w-4 transition-transform ${settingsOpen ? "rotate-180" : ""}`} />
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    {settingsOpen && settingsItems.map((item) => {
+                      const childActive = location.pathname === item.path || location.pathname.startsWith(`${item.path}/`);
+                      return (
+                        <SidebarMenuItem key={item.path}>
+                          <SidebarMenuButton
+                            onClick={() => navigate(item.path)}
+                            isActive={childActive}
+                            className={`ml-5 flex items-center rounded-lg px-3 py-2 text-xs ${childActive ? "bg-primary/10 text-primary font-medium" : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"}`}
+                          >
+                            <span>{item.label}</span>
+                          </SidebarMenuButton>
+                        </SidebarMenuItem>
+                      );
+                    })}
+                  </React.Fragment>
+                );
+              }
               if (label === "Maintenance") {
                 // Jobs and Chase Up share the /maintenance permission; Contractors has its own.
                 const maintenanceItems: { label: string; path: string; perm: string; icon: typeof ClipboardList; badge?: number }[] = [

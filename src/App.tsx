@@ -62,6 +62,7 @@ const PartyForgotPassword = lazyRetry(() => import("./pages/PartyForgotPassword"
 const PartyResetPassword = lazyRetry(() => import("./pages/PartyResetPassword"));
 const OccupancyList = lazyRetry(() => import("./pages/Occupancy/OccupancyList"));
 const CreateOccupancy = lazyRetry(() => import("./pages/Occupancy/CreateOccupancy"));
+const CouncilCustomers = lazyRetry(() => import("./pages/Occupancy/CouncilCustomers"));
 const OccupancyDetail = lazyRetry(() => import("./pages/Occupancy/OccupancyDetail"));
 const OccupierDashboard = lazyRetry(() => import("./pages/OccupierDashboard"));
 
@@ -243,7 +244,7 @@ function App() {
                   } />
                   <Route path="/council-customers" element={
                     <ProtectedRoute route="/council-customers">
-                      <Navigate to="/settings?tab=councils" replace />
+                      <CouncilCustomers />
                     </ProtectedRoute>
                   } />
 
