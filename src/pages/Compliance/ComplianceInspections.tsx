@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, ClipboardCheck, Download, Eye, Search } from
 import { toast } from "sonner";
 import { get } from "@/helper/api";
 import { openStoredFile } from "@/helper/fileUpload";
+import { AddInspectionButton } from "./AddRecordDialogs";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -35,12 +36,13 @@ export default function ComplianceInspections() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
 
-  useEffect(() => {
+  const load = () => {
     get<Row[]>("property-records/inspections").then(({ data: result, error: err }) => {
       if (err) setError(err.message);
       setData(Array.isArray(result) ? result : []);
     });
-  }, []);
+  };
+  useEffect(load, []);
 
   const rows = useMemo(() => {
     if (!data) return [];
@@ -75,8 +77,9 @@ export default function ComplianceInspections() {
           <ClipboardCheck className="mt-1 h-8 w-8 shrink-0 text-primary" />
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">Inspections</h1>
-            <p className="text-sm text-muted-foreground">All inspections across every property, newest first. Add new ones from the property's Inspections tab.</p>
+            <p className="text-sm text-muted-foreground">All inspections across every property, newest first.</p>
           </div>
+          <div className="ml-auto"><AddInspectionButton onSaved={load} /></div>
         </div>
 
         {error && <p className="text-sm text-destructive">Could not load inspections: {error}</p>}
