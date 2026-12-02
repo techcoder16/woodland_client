@@ -223,6 +223,9 @@ const PropertyList = () => {
           <td className="px-4 py-3">{property.price}</td>
        
           <td className="px-4 py-3 text-right" onClick={(e) => e.stopPropagation()}>
+       <div className="flex items-center justify-end gap-1.5">
+       <Button size="sm" variant="outline" className="h-7 whitespace-nowrap" onClick={() => navigate(`/properties/${property.id}?tab=licences`, { state: { property } })}>Licence</Button>
+       <Button size="sm" variant="outline" className="h-7 whitespace-nowrap" onClick={() => navigate(`/properties/${property.id}?tab=inspections`, { state: { property } })}>Inspection</Button>
        <DropdownMenu>
          <DropdownMenuTrigger asChild>
            <Button variant="ghost" size="icon">
@@ -257,6 +260,7 @@ const PropertyList = () => {
            </DropdownMenuItem>
          </DropdownMenuContent>
        </DropdownMenu>
+       </div>
      </td>
 
 

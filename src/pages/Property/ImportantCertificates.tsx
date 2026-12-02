@@ -215,7 +215,7 @@ export default function ImportantCertificates({ drafts, onDraftsChange, communal
                   </div>
 
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground">Issue Date</Label>
+                    <Label className="block text-xs text-muted-foreground">Issue Date</Label>
                     <Input
                       type="date"
                       className="h-8 w-36"
@@ -225,7 +225,7 @@ export default function ImportantCertificates({ drafts, onDraftsChange, communal
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground">Expiry Date</Label>
+                    <Label className="block text-xs text-muted-foreground">Expiry Date</Label>
                     <Input
                       type="date"
                       className="h-8 w-36"
@@ -237,7 +237,7 @@ export default function ImportantCertificates({ drafts, onDraftsChange, communal
 
                   {docType === "EPC" && (
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">EPC Grade</Label>
+                      <Label className="block text-xs text-muted-foreground">EPC Grade</Label>
                       <select className="h-8 w-20 rounded-md border border-input bg-background px-2 text-sm" value={draft?.epcGrade || ""} onChange={(e) => upsert(docType, { epcGrade: e.target.value })}>
                         <option value="">-</option>
                         {EPC_GRADES.map((g) => <option key={g} value={g}>{g}</option>)}
@@ -247,14 +247,14 @@ export default function ImportantCertificates({ drafts, onDraftsChange, communal
                   {docType === "PROPERTY_LICENSE" && (
                     <>
                       <div className="space-y-1">
-                        <Label className="text-xs text-muted-foreground">Licence type</Label>
+                        <Label className="block text-xs text-muted-foreground">Licence type</Label>
                         <select className="h-8 w-44 rounded-md border border-input bg-background px-2 text-sm" value={draft?.licenceType || ""} onChange={(e) => upsert(docType, { licenceType: e.target.value, borough: draft?.borough ?? council })}>
                           <option value="">Select</option>
                           {LICENCE_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
                         </select>
                       </div>
                       <div className="space-y-1">
-                        <Label className="text-xs text-muted-foreground">Council / Borough</Label>
+                        <Label className="block text-xs text-muted-foreground">Council / Borough</Label>
                         <Input className="h-8 w-44" placeholder="Council / borough" value={draft?.borough ?? council} onChange={(e) => upsert(docType, { borough: e.target.value })} />
                       </div>
                     </>

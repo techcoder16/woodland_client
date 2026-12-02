@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { AutoHint } from "@/components/ui/hint";
 import { Building2, Search } from "lucide-react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
@@ -10,7 +10,10 @@ import { CouncilCustomer } from "./occupancyShared";
 
 // The councils are a fixed list (the London boroughs). There is nothing to
 // add or edit here — properties and occupancies simply link to a council.
-export default function CouncilCustomers() {
+// Inside Settings the page renders without the dashboard shell.
+const Bare = ({ children }: { children: ReactNode }) => <>{children}</>;
+
+export default function CouncilCustomers({ embedded = false }: { embedded?: boolean }) {
   const [councils, setCouncils] = useState<CouncilCustomer[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -28,8 +31,9 @@ export default function CouncilCustomers() {
     load();
   }, [load]);
 
+  const Wrap = embedded ? Bare : DashboardLayout;
   return (
-    <DashboardLayout>
+    <Wrap>
       <div className="space-y-6">
         <div>
           <h1 className="hero-stat text-[2rem]">Councils</h1>
@@ -73,6 +77,6 @@ export default function CouncilCustomers() {
           </div>
         </div>
       </div>
-    </DashboardLayout>
+    </Wrap>
   );
 }
