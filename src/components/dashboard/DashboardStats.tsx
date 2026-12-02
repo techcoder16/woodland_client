@@ -91,7 +91,7 @@ export const DashboardStats: React.FC = () => {
 
   return (
     <div className="surface px-6 py-5">
-      <div className="grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-x-10 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
         {tiles.map(({ title, key, icon }) => (
           <StatTile
             key={key}
