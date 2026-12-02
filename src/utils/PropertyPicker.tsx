@@ -17,6 +17,9 @@ import { useAppDispatch, useAppSelector } from "@/redux/reduxHooks";
 import { formatPropertyReference } from "./propertyReference";
 import { get } from "@/helper/api";
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const landlordName = (v: any) => (v ? v.companyName || [v.firstName, v.lastName].filter(Boolean).join(" ") : "");
+
 interface PropertyPickerProps {
   label?: string;
   value: string;
@@ -87,7 +90,7 @@ const PropertyPicker: React.FC<PropertyPickerProps> = ({
   const options = source
     .map((property: any) => ({
       value: property.id,
-      label: `${formatPropertyReference(property.propertyNumber)} - ${property.addressLine1 || "Address unavailable"}${property.town ? `, ${property.town}` : ""}`,
+      label: `${formatPropertyReference(property.propertyNumber)} - ${property.addressLine1 || "Address unavailable"}${property.town ? `, ${property.town}` : ""}${landlordName(property.vendor) ? ` · ${landlordName(property.vendor)}` : ""}`,
       raw: property,
     }));
 
@@ -121,7 +124,7 @@ const PropertyPicker: React.FC<PropertyPickerProps> = ({
         </PopoverTrigger>
         <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
           <Command shouldFilter={false}>
-            <CommandInput placeholder="Search by address or reference..." value={searchTerm} onValueChange={setSearchTerm} />
+            <CommandInput placeholder="Search by address, postcode or landlord..." value={searchTerm} onValueChange={setSearchTerm} />
             <CommandList>
               {isLoading ? (
                 <div className="flex items-center justify-center py-6">

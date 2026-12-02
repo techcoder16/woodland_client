@@ -5,6 +5,7 @@ import { Download, Eye, FileBadge, Search } from "lucide-react";
 import { toast } from "sonner";
 import { get } from "@/helper/api";
 import { openStoredFile } from "@/helper/fileUpload";
+import { AddLicenceButton } from "./AddRecordDialogs";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -41,12 +42,13 @@ export default function ComplianceLicences() {
   const [type, setType] = useState("");
   const [search, setSearch] = useState("");
 
-  useEffect(() => {
+  const load = () => {
     get<Row[]>("property-records/licences").then(({ data: result, error: err }) => {
       if (err) setError(err.message);
       setData(Array.isArray(result) ? result : []);
     });
-  }, []);
+  };
+  useEffect(load, []);
 
   const rows = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -66,8 +68,9 @@ export default function ComplianceLicences() {
           <FileBadge className="mt-1 h-8 w-8 shrink-0 text-primary" />
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">Licences</h1>
-            <p className="text-sm text-muted-foreground">Licence certificates across every property. Add new ones from the property's Licences tab.</p>
+            <p className="text-sm text-muted-foreground">Licence certificates across every property.</p>
           </div>
+          <div className="ml-auto"><AddLicenceButton onSaved={load} /></div>
         </div>
 
         {error && <p className="text-sm text-destructive">Could not load licences: {error}</p>}
