@@ -64,7 +64,9 @@ export default function ImportantCertificates({ drafts, onDraftsChange, communal
   const [dragType, setDragType] = useState<string | null>(null);
   const fileInputs = useRef<Record<string, HTMLInputElement | null>>({});
 
-  const draftFor = (docType: string) => drafts.find((d) => d.docType === docType);
+  // Type / grade / borough picked before a file is attached; merged in when the file arrives.
+  const [meta, setMeta] = useState<Record<string, Partial<DraftComplianceDoc>>>({});
+  const draftFor = (docType: string) => drafts.find((d) => d.docType === docType) ?? (meta[docType] as DraftComplianceDoc | undefined);
 
   /**
    * Updates the draft for a certificate type. A draft is only ever created by
@@ -72,17 +74,21 @@ export default function ImportantCertificates({ drafts, onDraftsChange, communal
    * rejected by the compliance endpoint.
    */
   const upsert = (docType: string, patch: Partial<DraftComplianceDoc>) => {
-    const existing = draftFor(docType);
+    const existing = drafts.find((d) => d.docType === docType);
     if (existing) {
       onDraftsChange(drafts.map((d) => (d.docType === docType ? { ...d, ...patch } : d)));
       return;
     }
-    if (!patch.file) return;
-    onDraftsChange([...drafts, { localId: crypto.randomUUID(), docType, ...patch }]);
+    if (!patch.file) {
+      setMeta((m) => ({ ...m, [docType]: { ...m[docType], ...patch } }));
+      return;
+    }
+    onDraftsChange([...drafts, { localId: crypto.randomUUID(), docType, ...meta[docType], ...patch }]);
   };
 
   const clear = (docType: string) => {
     onDraftsChange(drafts.filter((d) => d.docType !== docType));
+    setMeta((m) => { const { [docType]: _, ...rest } = m; return rest; });
     const input = fileInputs.current[docType];
     if (input) input.value = "";
   };
