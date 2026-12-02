@@ -26,7 +26,7 @@ const Dashboard = () => {
 
   return (
     <DashboardLayout>
-      <div className="space-y-10">
+      <div className="mx-auto max-w-[1400px] space-y-12 px-2 pb-10 sm:px-4">
         <div className="pt-2 pb-1">
           <h1 className="hero-stat max-w-2xl">
             You're managing <b className="text-primary">{totalProperties ?? '—'}</b> properties and{' '}
@@ -50,16 +50,16 @@ const Dashboard = () => {
 
         <DashboardStats />
 
-        <div className="surface p-6">
+        <div className="surface p-8">
           <PendingSection />
         </div>
 
-        <div className="surface p-6">
+        <div className="surface p-8">
           <RentDueSection />
         </div>
 
-        <div className="surface p-6">
-          <h2 className="text-sm font-medium text-muted-foreground mb-4">Analytics overview</h2>
+        <div className="surface p-8">
+          <h2 className="text-sm font-medium text-muted-foreground mb-6">Analytics overview</h2>
           <AnalyticsChart />
         </div>
       </div>
