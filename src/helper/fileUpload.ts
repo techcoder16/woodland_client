@@ -7,6 +7,7 @@ import { getAccessToken } from "./tokenManager";
 
 export type FileCategory =
   | "photograph"
+  | "property-video"
   | "floor-plan"
   | "property-attachment"
   | "feature-map"

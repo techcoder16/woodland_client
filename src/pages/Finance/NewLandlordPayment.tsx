@@ -121,10 +121,23 @@ export default function NewLandlordPayment() {
     () => (fetchedProperty?.id === propertyId ? fetchedProperty : properties.find((property) => property.id === propertyId)),
     [fetchedProperty, properties, propertyId],
   );
+  // The landlord list in the store is page 1 only, so fetch the chosen landlord by id.
+  const [fetchedVendor, setFetchedVendor] = useState<any>(null);
+  useEffect(() => {
+    if (!vendorId) { setFetchedVendor(null); return; }
+    let cancelled = false;
+    get<any>(`vendor/getVendorById/${vendorId}`).then(({ data }) => { if (!cancelled) setFetchedVendor(data?.id ? data : null); });
+    return () => { cancelled = true; };
+  }, [vendorId]);
   const selectedVendor: any = useMemo(
-    () => vendors.find((vendor: any) => vendor.id === vendorId),
-    [vendors, vendorId],
+    () => (fetchedVendor?.id === vendorId ? fetchedVendor : vendors.find((vendor: any) => vendor.id === vendorId)),
+    [fetchedVendor, vendors, vendorId],
   );
+  // Picking a property fills in its landlord when none is chosen yet.
+  useEffect(() => {
+    const owner = selectedProperty?.vendorId || selectedProperty?.vendor?.id;
+    if (owner && !vendorId) setVendorId(owner);
+  }, [selectedProperty?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Contractual rent = the property's "Rent per month" (Management Agreement
   // step). Stored as free text ("7,000", "£7000") — keep digits only.
@@ -672,6 +685,7 @@ export default function NewLandlordPayment() {
                   <VendorSearchSelect
                     label="Landlord *"
                     value={vendorId}
+                    selectedLabel={selectedVendor ? `${selectedVendor.firstName ?? ""} ${selectedVendor.lastName ?? ""}`.trim() || selectedVendor.email : undefined}
                     onChange={(id) => { setVendorId(id); setPropertyId(""); }}
                   />
                   <PropertyPicker

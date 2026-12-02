@@ -89,6 +89,8 @@ const EditProperty = () => {
       bathrooms: property.bathrooms ?? "",
       receptions: property.receptions ?? "",
       floorNumber: property.floorNumber ?? "",
+      floorLevel: property.floorLevel ?? "",
+      videoFileIds: property.videoFileIds ?? [],
       wheelchairAccess: toBoolean(property.wheelchairAccess),
       hasGarden: toBoolean(property.hasGarden),
       hasParking: toBoolean(property.hasParking),

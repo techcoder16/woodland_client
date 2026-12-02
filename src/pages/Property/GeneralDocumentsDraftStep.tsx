@@ -98,7 +98,7 @@ export default function GeneralDocumentsDraftStep({ drafts, onDraftsChange }: Ge
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-lg font-semibold">General Documents</h3>
+          <h3 className="text-lg font-semibold">Other Documents</h3>
           <p className="text-sm text-muted-foreground">Title deeds, tenancy agreements, and any other property paperwork.</p>
         </div>
         <Button onClick={openAdd}><Plus className="mr-2 h-4 w-4" />Add document</Button>

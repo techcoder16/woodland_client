@@ -18,7 +18,6 @@ const DOC_TYPES = [
   { value: "EPC", label: "Energy Performance Certificate (EPC)" },
   { value: "PROPERTY_LICENSE", label: "Property License" },
   { value: "FIRE_RISK_ASSESSMENT", label: "Fire Risk Assessment" },
-  { value: "INSURANCE", label: "Insurance Certificate" },
   { value: "OTHER", label: "Other" },
 ];
 
@@ -43,13 +42,15 @@ function shortStatus(expiryDate?: string) {
   return { label: "Valid", className: "bg-emerald-100 text-emerald-700 border-transparent" };
 }
 
-// Property licence options when uploading. ADDITIONAL is kept only so old records still show a name.
-const LICENCE_TYPES = [
+// Property licence options when uploading.
+export const LICENCE_TYPES = [
   { value: "COUNCIL", label: "Council Licence" },
   { value: "SELECTIVE", label: "Selective Licence" },
+  { value: "ADDITIONAL", label: "Additional Licence" },
   { value: "HMO", label: "HMO Licence" },
+  { value: "EXEMPTION", label: "Exemption" },
 ];
-const LICENCE_LABELS: Record<string, string> = { ...Object.fromEntries(LICENCE_TYPES.map((t) => [t.value, t.label])), ADDITIONAL: "Additional Licence" };
+export const LICENCE_LABELS: Record<string, string> = Object.fromEntries(LICENCE_TYPES.map((t) => [t.value, t.label]));
 
 // Energy performance grades on an EPC (A is best).
 export const EPC_GRADES = ["A", "B", "C", "D", "E", "F", "G"];
@@ -335,7 +336,7 @@ export function CertificatesSection({ propertyId }: { propertyId: string }) {
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState({ docType: "INSURANCE", label: "", licenceType: "", borough: "", startDate: "", expiryDate: "", notes: "" });
+  const [form, setForm] = useState({ docType: "OTHER", label: "", licenceType: "", borough: "", startDate: "", expiryDate: "", notes: "" });
   const [file, setFile] = useState<File | null>(null);
   const [extracting, setExtracting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -362,7 +363,7 @@ export function CertificatesSection({ propertyId }: { propertyId: string }) {
   }, [propertyId]);
 
   const resetForm = () => {
-    setForm({ docType: "INSURANCE", label: "", licenceType: "", borough: "", startDate: "", expiryDate: "", notes: "" });
+    setForm({ docType: "OTHER", label: "", licenceType: "", borough: "", startDate: "", expiryDate: "", notes: "" });
     setFile(null);
   };
 
@@ -656,7 +657,7 @@ export function LicencesSection({ propertyId, borough = "" }: { propertyId: stri
       <div className="flex items-start justify-between gap-4">
         <div>
           <h3 className="text-lg font-semibold">Licences</h3>
-          <p className="text-sm text-muted-foreground">Council, Selective and HMO licences for this property, with their dates and status.</p>
+          <p className="text-sm text-muted-foreground">Council, Selective, Additional and HMO licences and exemptions for this property, with their dates and status.</p>
         </div>
         <Button onClick={() => setOpen(true)}><Plus className="mr-2 h-4 w-4" />Add licence</Button>
       </div>
@@ -706,7 +707,7 @@ export function LicencesSection({ propertyId, borough = "" }: { propertyId: stri
             <div className="space-y-1">
               <Label>Licence type *</Label>
               <Select value={form.licenceType || undefined} onValueChange={(v) => setForm((f) => ({ ...f, licenceType: v }))}>
-                <SelectTrigger><SelectValue placeholder="Council, Selective or HMO" /></SelectTrigger>
+                <SelectTrigger><SelectValue placeholder="Council, Selective, Additional, HMO or Exemption" /></SelectTrigger>
                 <SelectContent>{LICENCE_TYPES.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}</SelectContent>
               </Select>
             </div>
@@ -843,7 +844,7 @@ export function GeneralDocumentsSection({ propertyId }: { propertyId: string }) 
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-lg font-semibold">General Documents</h3>
+          <h3 className="text-lg font-semibold">Other Documents</h3>
           <p className="text-sm text-muted-foreground">Title deeds, tenancy agreements, and any other property paperwork — with OCR-assisted summaries.</p>
         </div>
         <Button onClick={() => setModalOpen(true)}><Plus className="mr-2 h-4 w-4" />Add document</Button>

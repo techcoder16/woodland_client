@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { post } from "@/helper/api";
 import { uploadFileOnce } from "@/helper/fileUpload";
 import { DraftComplianceDoc } from "./ComplianceDraftStep";
+import { EPC_GRADES, LICENCE_TYPES } from "../Manager/Documents";
 
 /**
  * The certificates every property is expected to hold. Each maps to a
@@ -24,7 +25,6 @@ const IMPORTANT_CERTIFICATES = [
   { docType: "ELECTRICAL_SAFETY", label: "Electrical Installation Condition Report (EICR)", hint: "Required", icon: Zap, iconClass: "bg-amber-100 text-amber-600" },
   { docType: "EPC", label: "Energy Performance Certificate (EPC)", hint: "Required", icon: ShieldCheck, iconClass: "bg-blue-100 text-blue-600" },
   { docType: "FIRE_RISK_ASSESSMENT", label: "Fire Risk Assessment", hint: "Required for this property type", icon: AlertTriangle, iconClass: "bg-red-100 text-red-600" },
-  { docType: "INSURANCE", label: "Insurance Certificate", hint: "Recommended", icon: FileText, iconClass: "bg-violet-100 text-violet-600" },
   { docType: "PROPERTY_LICENSE", label: "Property Licence", hint: "Recommended", icon: FileText, iconClass: "bg-slate-100 text-slate-600" },
 ];
 
@@ -54,9 +54,11 @@ interface ImportantCertificatesProps {
   onDraftsChange: (docs: DraftComplianceDoc[]) => void;
   /** Fire Risk Assessment only applies to communal properties. */
   communal?: boolean;
+  /** The property's council: a licence's council / borough starts as this. */
+  council?: string;
 }
 
-export default function ImportantCertificates({ drafts, onDraftsChange, communal = false }: ImportantCertificatesProps) {
+export default function ImportantCertificates({ drafts, onDraftsChange, communal = false, council = "" }: ImportantCertificatesProps) {
   const CERTIFICATES = IMPORTANT_CERTIFICATES.filter((c) => communal || c.docType !== "FIRE_RISK_ASSESSMENT");
   const [extractingType, setExtractingType] = useState<string | null>(null);
   const [dragType, setDragType] = useState<string | null>(null);
@@ -226,6 +228,31 @@ export default function ImportantCertificates({ drafts, onDraftsChange, communal
                       onChange={(event) => upsert(docType, { expiryDate: event.target.value })}
                     />
                   </div>
+
+                  {docType === "EPC" && (
+                    <div className="space-y-1">
+                      <Label className="text-xs text-muted-foreground">EPC Grade</Label>
+                      <select className="h-8 w-20 rounded-md border border-input bg-background px-2 text-sm" value={draft?.epcGrade || ""} onChange={(e) => upsert(docType, { epcGrade: e.target.value })}>
+                        <option value="">-</option>
+                        {EPC_GRADES.map((g) => <option key={g} value={g}>{g}</option>)}
+                      </select>
+                    </div>
+                  )}
+                  {docType === "PROPERTY_LICENSE" && (
+                    <>
+                      <div className="space-y-1">
+                        <Label className="text-xs text-muted-foreground">Licence type</Label>
+                        <select className="h-8 w-44 rounded-md border border-input bg-background px-2 text-sm" value={draft?.licenceType || ""} onChange={(e) => upsert(docType, { licenceType: e.target.value, borough: draft?.borough ?? council })}>
+                          <option value="">Select</option>
+                          {LICENCE_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+                        </select>
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-xs text-muted-foreground">Council / Borough</Label>
+                        <Input className="h-8 w-44" placeholder="Council / borough" value={draft?.borough ?? council} onChange={(e) => upsert(docType, { borough: e.target.value })} />
+                      </div>
+                    </>
+                  )}
 
                   <Badge className={status.className}>{status.label}</Badge>
                 </div>

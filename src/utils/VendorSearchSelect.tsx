@@ -22,6 +22,8 @@ interface VendorSearchSelectProps {
   placeholder?: string;
   error?: string;
   disabled?: boolean;
+  /** Name to show when the chosen landlord isn't in the loaded list (e.g. arrived by link). */
+  selectedLabel?: string;
 }
 
 // Same server-searched combobox pattern as VendorPicker/PropertyPicker,
@@ -34,6 +36,7 @@ const VendorSearchSelect: React.FC<VendorSearchSelectProps> = ({
   placeholder = "Search and select a landlord...",
   error,
   disabled,
+  selectedLabel,
 }) => {
   const [open, setOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -76,7 +79,7 @@ const VendorSearchSelect: React.FC<VendorSearchSelectProps> = ({
             disabled={disabled}
             className="w-full justify-between font-normal"
           >
-            <span className="truncate">{selected?.label || placeholder}</span>
+            <span className="truncate">{selected?.label || (value && selectedLabel) || placeholder}</span>
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>

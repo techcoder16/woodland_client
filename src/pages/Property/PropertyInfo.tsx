@@ -30,7 +30,10 @@ const propertyTypeCategoryOptions = [
   { value: 'hmo', label: 'HMO' },
 ];
 
+const FLOOR_LEVELS = ['Basement', 'Ground', 'First', 'Second', 'Third', 'Fourth'];
+
 const PropertyInfo = ({ register, watch, clearErrors, setValue, errors, type, property }: any) => {
+  const [floorOther, setFloorOther] = useState(false);
 
   const [council, setCouncil] = useState('');
   const [isAddingArea, setIsAddingArea] = useState(false);
@@ -92,6 +95,7 @@ const PropertyInfo = ({ register, watch, clearErrors, setValue, errors, type, pr
     bathrooms ? `${bathrooms} bath` : null,
     receptions ? `${receptions} reception` : null,
     bedroomCount >= 2 && (watch('bedroomsGround') || watch('bedroomsFirst')) ? `${watch('bedroomsGround') || 0} ground / ${watch('bedroomsFirst') || 0} first floor bed` : null,
+    isFlat && watch('floorLevel') ? `${watch('floorLevel')} floor` : null,
     isMaisonetteOrStudio && watch('floorNumber') ? `${watch('floorNumber')} floor${Number(watch('floorNumber')) === 1 ? '' : 's'}` : null,
     watch('steps') ? `${watch('steps')} steps` : null,
     watch('wheelchairAccess') ? 'Wheelchair Access' : null,
@@ -107,7 +111,7 @@ const PropertyInfo = ({ register, watch, clearErrors, setValue, errors, type, pr
       <div className="p-4 w-full">
         <div className="text-lg font-medium flex justify-start underline p-5">Landlord</div>
         <VendorPicker
-          label="Landlord *"
+          label="Landlord (optional)"
           name="vendor"
           watch={watch}
           setValue={setValue}
@@ -315,14 +319,31 @@ const PropertyInfo = ({ register, watch, clearErrors, setValue, errors, type, pr
               error={errors.receptions?.message?.toString()}
             />
             {isFlat && (
-              <InputField
-                setValue={setValue}
-                label="Floor Number"
-                name="floorNumber"
-                type="number"
-                register={register}
-                error={errors.floorNumber?.message?.toString()}
-              />
+              <div className="space-y-1.5">
+                <label className="text-muted-foreground font-medium text-sm">Floor</label>
+                {/* Pick a floor, or "Other…" to type your own. */}
+                <select
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                  value={FLOOR_LEVELS.includes(watch('floorLevel') || '') ? watch('floorLevel') : watch('floorLevel') || floorOther ? '__other' : ''}
+                  onChange={(e) => {
+                    if (e.target.value === '__other') { setFloorOther(true); setValue('floorLevel', '', { shouldDirty: true }); return; }
+                    setFloorOther(false);
+                    setValue('floorLevel', e.target.value, { shouldDirty: true });
+                  }}
+                >
+                  <option value="">Select floor</option>
+                  {FLOOR_LEVELS.map((f) => <option key={f} value={f}>{f}</option>)}
+                  <option value="__other">Other (type it)…</option>
+                </select>
+                {(floorOther || (!!watch('floorLevel') && !FLOOR_LEVELS.includes(watch('floorLevel')))) && (
+                  <input
+                    className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                    placeholder="e.g. Fifth, Mezzanine"
+                    value={watch('floorLevel') || ''}
+                    onChange={(e) => setValue('floorLevel', e.target.value, { shouldDirty: true })}
+                  />
+                )}
+              </div>
             )}
             {isMaisonetteOrStudio && (
               <InputField

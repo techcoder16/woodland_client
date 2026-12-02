@@ -26,7 +26,8 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import { Tabs, TabsList, TabsTriggerLg } from "@/components/ui/tabs";
-import { Pencil, Trash, Filter, SquareChartGantt, Search, Plus, User, Edit, MoreHorizontal, Eye } from "lucide-react";
+import { Archive, Pencil, Trash, SquareChartGantt, Search, Plus, User, Edit, MoreHorizontal, Eye } from "lucide-react";
+import { patch } from "@/helper/api";
 import { cn } from "@/lib/utils";
 import { Link, useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "@/redux/reduxHooks";
@@ -43,6 +44,9 @@ const PropertyList = () => {
   const debouncedSearchTerm = useDebouncedValue(searchTerm, 300);
   const [currentPage, setCurrentPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState<"all" | "draft" | "published">("all");
+  // Occupied / Vacant / Archived. "" = every property that is not archived.
+  const [occupancyState, setOccupancyState] = useState("");
+  const [reload, setReload] = useState(0);
   const navigate = useNavigate();
   const { toast } = useToast();
   const { properties, totalPages, loading } = useAppSelector(
@@ -59,8 +63,17 @@ const PropertyList = () => {
       params.propertyStatus = "PUBLISHED";
     }
 
+    if (occupancyState) params.occupancyState = occupancyState;
+
     dispatch(fetchProperties(params));
-  }, [dispatch, currentPage, debouncedSearchTerm, statusFilter]);
+  }, [dispatch, currentPage, debouncedSearchTerm, statusFilter, occupancyState, reload]);
+
+  const handleArchive = async (property: any, archived: boolean) => {
+    const { error } = await patch(`properties/${property.id}/archive`, { archived });
+    if (error) return toast({ title: "Error", description: error.message || "Could not update the property", variant: "destructive" });
+    toast({ title: archived ? "Property archived" : "Property restored" });
+    setReload((r) => r + 1);
+  };
 
   const handleDeleteProperty = async (id: string) => {
     try {
@@ -126,13 +139,25 @@ const PropertyList = () => {
             />
           </div>
           
-          <Button variant="outline" size="icon" className="shrink-0">
-            <Filter className="h-4 w-4" />
-          </Button>
+          <select
+            className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+            value={occupancyState}
+            onChange={(e) => { setOccupancyState(e.target.value); setCurrentPage(1); }}
+            aria-label="Property status"
+          >
+            <option value="">All statuses</option>
+            <option value="OCCUPIED">Occupied</option>
+            <option value="VACANT">Vacant</option>
+            <option value="ARCHIVED">Archived</option>
+          </select>
         </div>
 
            
         <div className="flex flex-wrap items-center gap-2">
+        <Button variant="outline" onClick={() => { setOccupancyState(occupancyState === "ARCHIVED" ? "" : "ARCHIVED"); setCurrentPage(1); }}>
+            <Archive className="mr-2 h-4 w-4" />
+            {occupancyState === "ARCHIVED" ? "Back to properties" : "View Archived Properties"}
+          </Button>
         <Button className="ml-auto" onClick={() => navigate("/property/add")}>
             <Plus className="mr-2 h-4 w-4" />
             Add Property
@@ -174,14 +199,14 @@ const PropertyList = () => {
           <td className="px-4 py-3 text-center">
             <span
               className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                property.status === "Active"
+                property.occupancyState === "OCCUPIED"
                   ? "bg-success/10 text-success"
-                  : property.status === "Inactive"
-                  ? "bg-destructive/10 text-destructive"
+                  : property.occupancyState === "ARCHIVED"
+                  ? "bg-muted text-muted-foreground"
                   : "bg-warning/10 text-warning"
               }`}
             >
-              {property.status}
+              {property.occupancyState === "OCCUPIED" ? "Occupied" : property.occupancyState === "ARCHIVED" ? "Archived" : "Vacant"}
             </span>
           </td>
           <td className="px-4 py-3 text-center">
@@ -218,6 +243,10 @@ const PropertyList = () => {
              {property.propertyStatus === "DRAFT" ? "Edit Draft" : "Edit"}
            </DropdownMenuItem>
 
+           <DropdownMenuItem onClick={() => void handleArchive(property, property.occupancyState !== "ARCHIVED")}>
+             <Archive className="mr-2 h-4 w-4" />
+             {property.occupancyState === "ARCHIVED" ? "Restore from archive" : "Archive"}
+           </DropdownMenuItem>
            <DropdownMenuSeparator />
            <DropdownMenuItem
              onClick={() => handleDeleteProperty(property.id)}
