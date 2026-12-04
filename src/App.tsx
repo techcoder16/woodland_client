@@ -18,6 +18,7 @@ import PartyProtectedRoute from "@/components/PartyProtectedRoute";
 const Login = lazyRetry(() => import("./pages/Login"));
 const Dashboard = lazyRetry(() => import("./pages/Dashboard"));
 const VendorList = lazyRetry(() => import("./pages/VendorList"));
+const LandlordMails = lazyRetry(() => import("./pages/LandlordMails"));
 const AddVendor = lazyRetry(() => import("./pages/AddVendor"));
 const PropertyList = lazyRetry(() => import("./pages/PropertyList"));
 const PropertyDetailPage = lazyRetry(() => import("./pages/PropertyDetailPage"));
@@ -121,6 +122,11 @@ function App() {
                   <Route path="/vendors" element={
                     <ProtectedRoute route="/vendors">
                       <VendorList />
+                    </ProtectedRoute>
+                  } />
+                  <Route path="/landlord-mails" element={
+                    <ProtectedRoute route="/vendors">
+                      <LandlordMails />
                     </ProtectedRoute>
                   } />
                   <Route path="/vendors/add" element={

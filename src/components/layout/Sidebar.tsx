@@ -9,6 +9,7 @@ import {
   FileText,
   Home,
   ListFilter,
+  Mail,
   Settings,
   Users,
 } from "lucide-react";
@@ -119,6 +120,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             <CollapsibleContent className="space-y-1 pt-1 pl-6">
               <NavItem href="/properties" icon={Building} label="Properties" />
               <NavItem href="/vendors" icon={Users} label="Landlords" />
+              <NavItem href="/landlord-mails" icon={Mail} label="Landlord Mails" />
             </CollapsibleContent>
           </Collapsible>
           
