@@ -1,14 +1,17 @@
-// Emails sent to the landlord about one maintenance job, newest first.
-// Every subject starts with the job ID ("Job 1A2B3C4D: ...").
-import { useEffect, useState } from "react";
+// Mail with the landlord about one maintenance job, newest first.
+// Every subject starts with the job ID ("Job 1A2B3C4D: ..."); a reply that keeps
+// it is filed here automatically.
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Mail, Reply } from "lucide-react";
+import { Mail, RefreshCw, Reply, Send } from "lucide-react";
 import { emailLandlord, logLandlordReply } from "@/pages/Maintenance/jobActions";
-import { get } from "@/helper/api";
+import { get, post } from "@/helper/api";
 import { formatLondonDateTime } from "@/utils/maintenanceSla";
+import { splitQuoted } from "@/utils/splitQuoted";
+import { cn } from "@/lib/utils";
 
 interface LandlordCommunication {
   id: string;
@@ -33,6 +36,29 @@ const JobLandlordEmails = ({ jobId, reloadKey, canManage = false, onSent }: { jo
   const [loggingReply, setLoggingReply] = useState(false);
   const [reply, setReply] = useState("");
   const [savingReply, setSavingReply] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const jobRef = jobId.slice(-8).toUpperCase();
+
+  // Fetch new replies from the mailbox. `quiet` is the automatic check on opening.
+  const checkReplies = useCallback(async (quiet: boolean) => {
+    setChecking(true);
+    const { data, error } = await post<{ imported: number }>("vendor-mail/sync", {});
+    setChecking(false);
+    if (error) {
+      if (!quiet) toast.error(error.message);
+      return;
+    }
+    if (data?.imported) setLocalKey((k) => k + 1);
+    if (!quiet) toast.success(data?.imported ? `New replies: ${data.imported}` : "No new replies");
+  }, []);
+
+  useEffect(() => {
+    void checkReplies(true);
+    const timer = setInterval(() => {
+      void checkReplies(true);
+    }, 60000);
+    return () => clearInterval(timer);
+  }, [checkReplies]);
 
   const saveReply = async () => {
     setSavingReply(true);
@@ -86,32 +112,42 @@ const JobLandlordEmails = ({ jobId, reloadKey, canManage = false, onSent }: { jo
 
   return (
     <Card className="p-4 space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <div className="font-semibold">Landlord communications</div>
-        {canManage && (
-          <div className="flex gap-2">
-            <Button size="sm" variant="outline" onClick={() => setLoggingReply((c) => !c)}>
-              <Reply className="h-4 w-4 mr-1.5" />{loggingReply ? "Close" : "Log landlord reply"}
-            </Button>
-            <Button size="sm" onClick={() => setComposing((c) => !c)}>
-              <Mail className="h-4 w-4 mr-1.5" />{composing ? "Close" : "Email landlord"}
-            </Button>
-          </div>
-        )}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div className="font-semibold">Landlord emails</div>
+          <div className="text-xs text-muted-foreground">Job {jobRef} · replies that keep this ID in the subject appear here</div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="outline" disabled={checking} onClick={() => void checkReplies(false)}>
+            <RefreshCw className={cn("h-4 w-4 mr-1.5", checking && "animate-spin")} />Check replies
+          </Button>
+          {canManage && (
+            <>
+              <Button size="sm" variant="ghost" onClick={() => setLoggingReply((c) => !c)}>
+                <Reply className="h-4 w-4 mr-1.5" />{loggingReply ? "Close" : "Log reply by hand"}
+              </Button>
+              <Button size="sm" onClick={() => setComposing((c) => !c)}>
+                <Mail className="h-4 w-4 mr-1.5" />{composing ? "Close" : "Email landlord"}
+              </Button>
+            </>
+          )}
+        </div>
       </div>
       {composing && (
         <div className="space-y-2 rounded-md border bg-muted/30 p-3">
-          <p className="text-sm text-muted-foreground">Sends the landlord an update on this job. Add a message if you want it recorded with the email.</p>
-          <Textarea rows={3} placeholder="Optional message" value={message} onChange={(e) => setMessage(e.target.value)} />
+          <p className="text-sm text-muted-foreground">Sends the landlord the job details, with your message above them.</p>
+          <Textarea rows={5} placeholder="Message to the landlord (optional)" value={message} onChange={(e) => setMessage(e.target.value)} />
           <div className="flex justify-end gap-2">
             <Button size="sm" variant="outline" disabled={sending} onClick={() => setComposing(false)}>Cancel</Button>
-            <Button size="sm" disabled={sending} onClick={() => void send()}>{sending ? "Sending…" : "Send email"}</Button>
+            <Button size="sm" disabled={sending} onClick={() => void send()}>
+              <Send className="h-4 w-4 mr-1.5" />{sending ? "Sending…" : "Send email"}
+            </Button>
           </div>
         </div>
       )}
       {loggingReply && (
-        <div className="space-y-2 rounded-md border border-red-200 bg-red-50/40 p-3">
-          <p className="text-sm text-muted-foreground">Paste or type what the landlord replied. The job is marked red on the Jobs list until someone opens this tab.</p>
+        <div className="space-y-2 rounded-md border bg-muted/30 p-3">
+          <p className="text-sm text-muted-foreground">For a reply received another way, such as by phone. The job is marked red on the Jobs list until someone opens this tab.</p>
           <Textarea rows={4} placeholder="Landlord's reply" value={reply} onChange={(e) => setReply(e.target.value)} />
           <div className="flex justify-end gap-2">
             <Button size="sm" variant="outline" disabled={savingReply} onClick={() => setLoggingReply(false)}>Cancel</Button>
@@ -124,20 +160,39 @@ const JobLandlordEmails = ({ jobId, reloadKey, canManage = false, onSent }: { jo
       ) : items.length === 0 ? (
         <p className="text-sm text-muted-foreground py-4 text-center">No emails to or from the landlord about this job yet.</p>
       ) : (
-        <div className="space-y-4">
-          {items.map((item) => (
-            <div key={item.id} className={`border-l-2 pl-3 py-0.5 space-y-1 ${item.direction === "IN" ? "border-red-400" : "border-border"}`}>
-              <div className="text-sm font-medium">
-                {item.direction === "IN" && <span className="mr-2 rounded bg-red-100 px-1.5 py-0.5 text-xs text-red-700">Landlord reply</span>}
-                {item.subject || "(no subject)"}
-              </div>
-              <div className="text-xs text-muted-foreground">
-                {formatLondonDateTime(item.createdAt)} · {item.direction === "IN" ? (item.actorName?.includes("@") ? `Received from ${item.actorName}` : `Logged by ${item.actorName || "staff"}`) : item.actorName ? `Sent by ${item.actorName}` : "Sent by Woodland"}
-                {item.direction !== "IN" && item.toEmails && ` · To ${Array.isArray(item.toEmails) ? item.toEmails.join(", ") : item.toEmails}`}
-              </div>
-              {item.body && <div className="whitespace-pre-wrap text-sm">{item.body}</div>}
-            </div>
-          ))}
+        <div className="space-y-3">
+          {items.map((item) => {
+            const incoming = item.direction === "IN";
+            // A sent mail is logged as field lines, then "Message:" and what was typed.
+            const [fields, typed] = (item.body ?? "").split("
+Message:
+");
+            const [text, quoted] = incoming ? splitQuoted(item.body ?? "") : [typed ?? "", fields.trim()];
+            const to = Array.isArray(item.toEmails) ? item.toEmails.join(", ") : item.toEmails;
+            return (
+              <article key={item.id} className={cn("rounded-lg border p-4 space-y-2", incoming ? "border-primary/40 bg-primary/5" : "border-border/70")}>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className={cn("rounded px-1.5 py-0.5 text-xs font-medium", incoming ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}>
+                    {incoming ? "Landlord reply" : "Sent"}
+                  </span>
+                  <span className="text-xs text-muted-foreground">{formatLondonDateTime(item.createdAt)}</span>
+                </div>
+                <div className="text-sm font-medium">{item.subject || "(no subject)"}</div>
+                <div className="text-xs text-muted-foreground">
+                  {incoming
+                    ? item.actorName?.includes("@") ? `From ${item.actorName}` : `Logged by ${item.actorName || "staff"}`
+                    : `${item.actorName ? `By ${item.actorName}` : "By Woodland"}${to ? ` · To ${to}` : ""}`}
+                </div>
+                {text && <div className="whitespace-pre-wrap break-words text-sm">{text}</div>}
+                {quoted && (
+                  <details className="text-xs text-muted-foreground">
+                    <summary className="cursor-pointer">{incoming ? "Show earlier text" : "Show job details sent"}</summary>
+                    <p className="mt-2 whitespace-pre-wrap break-words border-l-2 border-border pl-3">{quoted}</p>
+                  </details>
+                )}
+              </article>
+            );
+          })}
         </div>
       )}
     </Card>

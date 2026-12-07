@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { get, post } from "@/helper/api";
 import { cn } from "@/lib/utils";
+import { splitQuoted } from "@/utils/splitQuoted";
 
 interface Thread {
   id: string;
@@ -44,12 +45,6 @@ const day = (iso: string) => {
   if (d.toDateString() === today.toDateString()) return "Today";
   if (d.toDateString() === yesterday.toDateString()) return "Yesterday";
   return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-};
-
-// A reply carries the whole earlier conversation underneath; keep it folded.
-const splitQuoted = (body: string) => {
-  const at = body.search(/^(>|On .{5,200}wrote:|-{3,} ?Original Message|_{10,}|From: .+)/m);
-  return at > 0 ? [body.slice(0, at).trim(), body.slice(at).trim()] : [body.trim(), ""];
 };
 
 const Avatar = ({ name, className }: { name: string; className?: string }) => (
