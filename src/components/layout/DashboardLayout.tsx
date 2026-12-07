@@ -32,6 +32,7 @@ import {
   ClipboardList,
   ClipboardCheck,
   FileBadge,
+  Mail,
 } from "lucide-react";
 import { Button } from "../ui/button";
 import logo from "@/assets/logo.png";
@@ -86,6 +87,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     { label: "Properties", path: "/properties", icon: Building2 },
     { label: "Occupancy", path: "/occupancy", icon: KeyRound },
     { label: "Landlords", path: "/vendors", icon: Users2 },
+    { label: "Landlord Mails", path: "/landlord-mails", icon: Mail },
     { label: "Maintenance", path: "/maintenance", icon: Wrench },
     { label: "Finance", path: "/finance/landlord-payments", icon: Wallet },
     { label: "Inspections", path: "/inspections", icon: ClipboardCheck },
@@ -112,6 +114,9 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     if (item.label === "Finance") {
       return financeRoutes.some(route => canSee(route));
     }
+
+    // Landlord mail shares the Landlords permission, as its route does.
+    if (item.label === "Landlord Mails") return canAccess("/vendors");
 
     // Regular users can only see items they have permission for
     return canAccess(item.path);
