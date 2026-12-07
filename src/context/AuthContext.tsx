@@ -7,6 +7,12 @@ import { userPermissionApi, userApi } from "@/helper/simplePermissionApi";
 import { User, UserPermission, StaffRole, Department } from "@/types/permissions";
 import axios from "axios";
 
+// Returned by login() when an emailed code is needed to finish signing in.
+export interface TwoFactorChallenge {
+  challengeId: string;
+  email: string;
+}
+
 interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
@@ -18,7 +24,8 @@ interface AuthContextType {
   canManageIncomingPayments: boolean;
   canViewCompliance: boolean;
   isDepartmentAdmin: (department: Department) => boolean;
-  login: (email: string, password: string) => Promise<boolean>;
+  login: (email: string, password: string) => Promise<boolean | TwoFactorChallenge>;
+  verifyCode: (challengeId: string, code: string) => Promise<boolean>;
   logout: () => void;
   refreshToken: () => Promise<boolean>;
   checkTokenInfo: () => Promise<boolean>;
@@ -136,13 +143,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await loadUserPermissions();
   };
 
-  const login = async (email: string, password: string): Promise<boolean> => {
+  const login = (email: string, password: string) => signIn("auth/login", { email, password });
+
+  const verifyCode = async (challengeId: string, code: string) =>
+    (await signIn("auth/verify-code", { challengeId, code })) === true;
+
+  const signIn = async (path: string, body: object): Promise<boolean | TwoFactorChallenge> => {
     setIsLoading(true);
 
     try {
       const API_URL = import.meta.env.VITE_API_URL;
-      const response = await axios.post(`${API_URL}auth/login`, { email, password });
-      
+      const response = await axios.post(`${API_URL}${path}`, body);
+
+      if (response.data?.twoFactorRequired) {
+        return { challengeId: response.data.challengeId, email: response.data.email };
+      }
+
       if (response.data?.accessToken) {
         console.log('Login response data:', response.data);
         
@@ -280,6 +296,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       canViewCompliance,
       isDepartmentAdmin,
       login,
+      verifyCode,
       logout,
       refreshToken,
       checkTokenInfo,
