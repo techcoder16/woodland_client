@@ -132,7 +132,7 @@ const JobLandlordEmails = ({ jobId, reloadKey, canManage = false, onSent }: { jo
                 {item.subject || "(no subject)"}
               </div>
               <div className="text-xs text-muted-foreground">
-                {formatLondonDateTime(item.createdAt)} · {item.direction === "IN" ? `Logged by ${item.actorName || "staff"}` : item.actorName ? `Sent by ${item.actorName}` : "Sent by Woodland"}
+                {formatLondonDateTime(item.createdAt)} · {item.direction === "IN" ? (item.actorName?.includes("@") ? `Received from ${item.actorName}` : `Logged by ${item.actorName || "staff"}`) : item.actorName ? `Sent by ${item.actorName}` : "Sent by Woodland"}
                 {item.direction !== "IN" && item.toEmails && ` · To ${Array.isArray(item.toEmails) ? item.toEmails.join(", ") : item.toEmails}`}
               </div>
               {item.body && <div className="whitespace-pre-wrap text-sm">{item.body}</div>}
