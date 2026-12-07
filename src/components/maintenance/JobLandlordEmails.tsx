@@ -164,9 +164,7 @@ const JobLandlordEmails = ({ jobId, reloadKey, canManage = false, onSent }: { jo
           {items.map((item) => {
             const incoming = item.direction === "IN";
             // A sent mail is logged as field lines, then "Message:" and what was typed.
-            const [fields, typed] = (item.body ?? "").split("
-Message:
-");
+            const [fields, typed] = (item.body ?? "").split(/\r?\nMessage:\r?\n/);
             const [text, quoted] = incoming ? splitQuoted(item.body ?? "") : [typed ?? "", fields.trim()];
             const to = Array.isArray(item.toEmails) ? item.toEmails.join(", ") : item.toEmails;
             return (
