@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Download, Eye, Loader2, Plus, RefreshCw, Search, Trash2 } from "lucide-react";
 import { exportIncomingPaymentToPdf } from "@/utils/incomingPaymentExport";
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import { SortableTh, useSort } from "@/components/SortableTh";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -29,6 +30,7 @@ export default function IncomingPayments() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [page, setPage] = useState(1);
+  const { sort, toggle: toggleSort } = useSort();
   const [data, setData] = useState<ListResponse>({ items: [], total: 0, page: 1, totalPages: 1 });
   const [loading, setLoading] = useState(false);
   const [viewing, setViewing] = useState<IncomingPayment | null>(null);
@@ -47,6 +49,8 @@ export default function IncomingPayments() {
     if (search.trim()) params.set("search", search.trim());
     if (from) params.set("from", from);
     if (to) params.set("to", `${to}T23:59:59`);
+    if (sort.sortBy) params.set("sortBy", sort.sortBy);
+    if (sort.sortOrder) params.set("sortOrder", sort.sortOrder);
     const { data: result, error } = await get<ListResponse>(`incoming-payments?${params}`);
     setLoading(false);
     if (error) {
@@ -54,7 +58,7 @@ export default function IncomingPayments() {
       return;
     }
     if (result) setData(result);
-  }, [page, payerKind, search, from, to, toast]);
+  }, [page, payerKind, search, from, to, sort, toast]);
 
   // Debounced so typing in the search box doesn't fire a request per key.
   useEffect(() => {
@@ -63,7 +67,7 @@ export default function IncomingPayments() {
   }, [load]);
 
   // Any filter change goes back to the first page.
-  useEffect(() => setPage(1), [payerKind, search, from, to]);
+  useEffect(() => setPage(1), [payerKind, search, from, to, sort]);
 
   const remove = async (payment: IncomingPayment) => {
     const { error } = await del(`incoming-payments/${payment.id}`);
@@ -120,14 +124,14 @@ export default function IncomingPayments() {
               <thead className="bg-muted/40 text-left text-xs text-muted-foreground">
                 <tr>
                   <th className="px-4 py-2.5 font-medium">#</th>
-                  <th className="px-4 py-2.5 font-medium">Reference<AutoHint for="Reference" /></th>
-                  <th className="px-4 py-2.5 font-medium">Date<AutoHint for="Date" /></th>
-                  <th className="px-4 py-2.5 font-medium">Payer</th>
+                  <SortableTh sortKey="reference" sort={sort} onSort={toggleSort} className="px-4 py-2.5 font-medium">Reference<AutoHint for="Reference" /></SortableTh>
+                  <SortableTh sortKey="paymentDate" sort={sort} onSort={toggleSort} className="px-4 py-2.5 font-medium">Date<AutoHint for="Date" /></SortableTh>
+                  <SortableTh sortKey="payerName" sort={sort} onSort={toggleSort} className="px-4 py-2.5 font-medium">Payer</SortableTh>
                   <th className="px-4 py-2.5 font-medium">Property</th>
                   <th className="px-4 py-2.5 font-medium">Occupancy Ref</th>
                   <th className="px-4 py-2.5 font-medium">Rent period (from – to)<AutoHint for="Period" /></th>
-                  <th className="px-4 py-2.5 text-right font-medium">Amount<AutoHint for="Amount" /></th>
-                  <th className="px-4 py-2.5 font-medium">Method</th>
+                  <SortableTh sortKey="amount" sort={sort} onSort={toggleSort} className="px-4 py-2.5 text-right font-medium">Amount<AutoHint for="Amount" /></SortableTh>
+                  <SortableTh sortKey="paymentMethod" sort={sort} onSort={toggleSort} className="px-4 py-2.5 font-medium">Method</SortableTh>
                   <th className="px-4 py-2.5 text-right font-medium">Actions<AutoHint for="Actions" /></th>
                 </tr>
               </thead>

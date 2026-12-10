@@ -1,3 +1,4 @@
+import { extraQuery } from "@/helper/listQuery";
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { DEFAULT_COOKIE_GETTER } from "@/helper/Cookie";
 import getApi from "@/helper/getApi";
@@ -36,11 +37,11 @@ const initialState: TenantState = {
 // Fetch tenants from API
 export const fetchtenants = createAsyncThunk(
   "tenants/fetchtenants",
-  async ({ page, search }: { page: number; search: string }, { rejectWithValue }) => {
+  async ({ page, search, ...extra }: { page: number; search: string; [key: string]: any }, { rejectWithValue }) => {
     try {
       const access_token = await DEFAULT_COOKIE_GETTER("access_token");
       const headers = { Authorization: `Bearer ${access_token}` };
-      const params = `?page=${page}&limit=10&search=${search}`;
+      const params = `?page=${page}&limit=10&search=${search}${extraQuery(extra)}`;
       const result:any = await getApi("tenants", params, headers);
       return result?.data;
     } catch (error: any) {

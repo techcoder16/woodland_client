@@ -36,6 +36,7 @@ import { fetchProperties, deleteProperty } from "@/redux/dataStore/propertySlice
 import { useToast } from "@/components/ui/use-toast";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { SortableTh, useSort } from "@/components/SortableTh";
 
 const PropertyList = () => {
   const dispatch = useAppDispatch();
@@ -47,6 +48,11 @@ const PropertyList = () => {
   // Occupied / Vacant / Archived. "" = every property that is not archived.
   const [occupancyState, setOccupancyState] = useState("");
   const [reload, setReload] = useState(0);
+  const [postCode, setPostCode] = useState("");
+  const [category, setCategory] = useState("");
+  const debouncedPostCode = useDebouncedValue(postCode, 300);
+  const debouncedCategory = useDebouncedValue(category, 300);
+  const { sort, toggle: toggleSort } = useSort();
   const navigate = useNavigate();
   const { toast } = useToast();
   const { properties, totalPages, loading } = useAppSelector(
@@ -64,9 +70,17 @@ const PropertyList = () => {
     }
 
     if (occupancyState) params.occupancyState = occupancyState;
+    if (debouncedPostCode) params.postCode = debouncedPostCode;
+    if (debouncedCategory) params.category = debouncedCategory;
+    Object.assign(params, sort);
 
     dispatch(fetchProperties(params));
-  }, [dispatch, currentPage, debouncedSearchTerm, statusFilter, occupancyState, reload]);
+  }, [dispatch, currentPage, debouncedSearchTerm, statusFilter, occupancyState, debouncedPostCode, debouncedCategory, sort, reload]);
+
+  // Any filter or sort change starts again from page 1.
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [debouncedSearchTerm, statusFilter, debouncedPostCode, debouncedCategory, sort]);
 
   const handleArchive = async (property: any, archived: boolean) => {
     const { error } = await patch(`properties/${property.id}/archive`, { archived });
@@ -150,6 +164,18 @@ const PropertyList = () => {
             <option value="VACANT">Vacant</option>
             <option value="ARCHIVED">Archived</option>
           </select>
+          <Input
+            placeholder="Postcode"
+            className="w-32"
+            value={postCode}
+            onChange={(e) => setPostCode(e.target.value)}
+          />
+          <Input
+            placeholder="Category"
+            className="w-36"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+          />
         </div>
 
            
@@ -172,13 +198,13 @@ const PropertyList = () => {
         <table className="w-full text-sm">
   <thead>
     <tr className="border-b border-border/70">
-      <th className="px-4 py-3 text-left font-medium text-muted-foreground text-xs">No</th>
-      <th className="px-4 py-3 text-left font-medium text-muted-foreground text-xs">Address<AutoHint for="Address" /></th>
-      <th className="px-4 py-3 text-left font-medium text-muted-foreground text-xs">Country<AutoHint for="Country" /></th>
-      <th className="px-4 py-3 text-left font-medium text-muted-foreground text-xs">Category</th>
+      <SortableTh sortKey="propertyNumber" sort={sort} onSort={toggleSort} className="px-4 py-3 text-left font-medium text-muted-foreground text-xs">No</SortableTh>
+      <SortableTh sortKey="address" sort={sort} onSort={toggleSort} className="px-4 py-3 text-left font-medium text-muted-foreground text-xs">Address<AutoHint for="Address" /></SortableTh>
+      <SortableTh sortKey="country" sort={sort} onSort={toggleSort} className="px-4 py-3 text-left font-medium text-muted-foreground text-xs">Country<AutoHint for="Country" /></SortableTh>
+      <SortableTh sortKey="category" sort={sort} onSort={toggleSort} className="px-4 py-3 text-left font-medium text-muted-foreground text-xs">Category</SortableTh>
       <th className="px-4 py-3 text-left font-medium text-muted-foreground text-xs">Status<AutoHint for="Status" /></th>
-      <th className="px-4 py-3 text-left font-medium text-muted-foreground text-xs">Property Status</th>
-      <th className="px-4 py-3 text-left font-medium text-muted-foreground text-xs">Price</th>
+      <SortableTh sortKey="status" sort={sort} onSort={toggleSort} className="px-4 py-3 text-left font-medium text-muted-foreground text-xs">Property Status</SortableTh>
+      <SortableTh sortKey="price" sort={sort} onSort={toggleSort} className="px-4 py-3 text-left font-medium text-muted-foreground text-xs">Price</SortableTh>
 
     </tr>
   </thead>
@@ -224,6 +250,9 @@ const PropertyList = () => {
        
           <td className="px-4 py-3 text-right" onClick={(e) => e.stopPropagation()}>
        <div className="flex items-center justify-end gap-1.5">
+       <Button size="sm" variant="outline" className="h-7 whitespace-nowrap" onClick={() => handleEditProperty(property)}>
+         <Edit className="mr-1 h-3.5 w-3.5" />Edit
+       </Button>
        <Button size="sm" variant="outline" className="h-7 whitespace-nowrap" onClick={() => navigate(`/properties/${property.id}?tab=licences`, { state: { property } })}>Licence</Button>
        <Button size="sm" variant="outline" className="h-7 whitespace-nowrap" onClick={() => navigate(`/properties/${property.id}?tab=inspections`, { state: { property } })}>Inspection</Button>
        <DropdownMenu>

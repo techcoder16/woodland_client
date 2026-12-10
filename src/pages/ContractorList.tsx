@@ -24,17 +24,28 @@ import { Input } from "@/components/ui/input";
 import { fetchContractors, deleteContractor } from "@/redux/dataStore/contractorSlice";
 import { useAppDispatch, useAppSelector } from "@/redux/reduxHooks";
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import { SortableTh, useSort } from "@/components/SortableTh";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 
 const ContractorList = () => {
   const dispatch = useAppDispatch();
   const { contractors, totalPages } = useAppSelector((state) => state.contractors);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  const [specialty, setSpecialty] = useState("");
+  const debouncedSearch = useDebouncedValue(searchTerm, 300);
+  const debouncedSpecialty = useDebouncedValue(specialty, 300);
+  const { sort, toggle: toggleSort } = useSort();
   const navigate = useNavigate();
 
   useEffect(() => {
-    dispatch(fetchContractors({ page: currentPage, search: searchTerm }));
-  }, [dispatch, currentPage, searchTerm]);
+    dispatch(fetchContractors({ page: currentPage, search: debouncedSearch, specialty: debouncedSpecialty, ...sort }));
+  }, [dispatch, currentPage, debouncedSearch, debouncedSpecialty, sort]);
+
+  // Any filter or sort change starts again from page 1.
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [debouncedSearch, debouncedSpecialty, sort]);
 
   const handleDeleteContractor = useCallback(async (id: string) => {
     try {
@@ -74,6 +85,12 @@ const ContractorList = () => {
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
               </div>
+              <Input
+                placeholder="Specialty"
+                className="w-40"
+                value={specialty}
+                onChange={(e) => setSpecialty(e.target.value)}
+              />
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -88,10 +105,10 @@ const ContractorList = () => {
               <table className="min-w-full border-collapse table-auto">
                 <thead className="bg-background">
                   <tr className="border-b border-border/70">
-                    <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Name<AutoHint for="Name" /></th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Specialty</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Contact</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Address<AutoHint for="Address" /></th>
+                    <SortableTh sortKey="name" sort={sort} onSort={toggleSort} className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Name<AutoHint for="Name" /></SortableTh>
+                    <SortableTh sortKey="specialty" sort={sort} onSort={toggleSort} className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Specialty</SortableTh>
+                    <SortableTh sortKey="phone" sort={sort} onSort={toggleSort} className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Contact</SortableTh>
+                    <SortableTh sortKey="town" sort={sort} onSort={toggleSort} className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Address<AutoHint for="Address" /></SortableTh>
                     <th className="px-4 py-3 text-center text-xs font-medium text-muted-foreground">Actions<AutoHint for="Actions" /></th>
                   </tr>
                 </thead>

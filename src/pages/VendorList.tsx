@@ -42,6 +42,8 @@ import { fetchVendors, deleteVendor } from "@/redux/dataStore/vendorSlice";
 import { useAppDispatch, useAppSelector } from "@/redux/reduxHooks"; // ✅ Use typed hooks
 
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import { SortableTh, useSort } from "@/components/SortableTh";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 
 const VendorList = () => {
@@ -50,11 +52,26 @@ const VendorList = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebouncedValue(searchTerm, 300);
   const [currentPage, setCurrentPage] = useState(1);
+  const [town, setTown] = useState("");
+  const debouncedTown = useDebouncedValue(town, 300);
+  const [hasProperty, setHasProperty] = useState("all");
+  const { sort, toggle: toggleSort } = useSort();
   const navigate = useNavigate();
 
   useEffect(() => {
-    dispatch(fetchVendors({ page: currentPage, search: debouncedSearchTerm }));
-  }, [dispatch, currentPage, debouncedSearchTerm]);
+    dispatch(fetchVendors({
+      page: currentPage,
+      search: debouncedSearchTerm,
+      town: debouncedTown,
+      hasProperty: hasProperty === "all" ? "" : hasProperty,
+      ...sort,
+    }));
+  }, [dispatch, currentPage, debouncedSearchTerm, debouncedTown, hasProperty, sort]);
+
+  // Any filter or sort change starts again from page 1.
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [debouncedSearchTerm, debouncedTown, hasProperty, sort]);
 
   const handleDeleteVendor = useCallback(async (id: string) => {
     try {
@@ -101,6 +118,22 @@ const VendorList = () => {
                   onChange={e => setSearchTerm(e.target.value)}
                 />
               </div>
+              <Input
+                placeholder="Town"
+                className="w-36"
+                value={town}
+                onChange={e => setTown(e.target.value)}
+              />
+              <Select value={hasProperty} onValueChange={setHasProperty}>
+                <SelectTrigger className="w-40">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All landlords</SelectItem>
+                  <SelectItem value="yes">With property</SelectItem>
+                  <SelectItem value="no">No property</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -116,10 +149,10 @@ const VendorList = () => {
               <table className="min-w-full border-collapse table-auto">
                 <thead className="bg-background">
                   <tr className="border-b border-border/70">
-                    <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Landlord<AutoHint for="Landlord" /></th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Address<AutoHint for="Address" /></th>
+                    <SortableTh sortKey="name" sort={sort} onSort={toggleSort} className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Landlord<AutoHint for="Landlord" /></SortableTh>
+                    <SortableTh sortKey="town" sort={sort} onSort={toggleSort} className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Address<AutoHint for="Address" /></SortableTh>
                     <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Property</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Contact</th>
+                    <SortableTh sortKey="phone" sort={sort} onSort={toggleSort} className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Contact</SortableTh>
                     <th className="px-4 py-3 text-center text-xs font-medium text-muted-foreground">Actions<AutoHint for="Actions" /></th>
                   </tr>
                 </thead>
@@ -173,7 +206,10 @@ const VendorList = () => {
                             <span className="text-sm">{vendor.phone}</span>
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-center" onClick={(e) => e.stopPropagation()}>
+                        <td className="px-4 py-3 text-center whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                          <Button variant="ghost" size="icon" aria-label="Edit landlord" onClick={() => handleEditVendor(vendor)}>
+                            <Edit className="h-4 w-4" />
+                          </Button>
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button variant="ghost" size="icon">

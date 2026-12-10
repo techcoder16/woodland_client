@@ -28,6 +28,8 @@ import { Phone } from "lucide-react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Input } from "@/components/ui/input";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { SortableTh, useSort } from "@/components/SortableTh";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const TenantList = ({ property }: any) => {
   const dispatch = useAppDispatch();
@@ -43,20 +45,30 @@ const TenantList = ({ property }: any) => {
   const [isEditTenantModalOpen, setIsEditTenantModalOpen] = useState(false);
   const [tenantEditSet, setTenantEdit] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-
+  const [statusFilter, setStatusFilter] = useState("all");
+  const { sort, toggle: toggleSort } = useSort();
 
   useEffect(() => {
-    dispatch(fetchtenants({ page: currentPage, search: debouncedSearchTerm }));
-  }, [dispatch, currentPage, debouncedSearchTerm,isAddTenantModalOpen, isEditTenantModalOpen]);
+    dispatch(fetchtenants({
+      page: currentPage,
+      search: debouncedSearchTerm,
+      status: statusFilter === "all" ? "" : statusFilter,
+      ...sort,
+    }));
+  }, [dispatch, currentPage, debouncedSearchTerm, statusFilter, sort, isAddTenantModalOpen, isEditTenantModalOpen]);
+
+  // Any filter or sort change starts again from page 1.
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [debouncedSearchTerm, statusFilter, sort]);
   // Memoized handler for pagination change
   const handlePageChange = useCallback(
     (page: number) => {
       if (page > 0 && page <= totalPages) {
         setCurrentPage(page);
-        dispatch(fetchtenants({ page, search: "" }));
       }
     },
-    [dispatch, totalPages]
+    [totalPages]
   );
 
   // Memoized handler for deleting a tenant
@@ -110,9 +122,16 @@ const TenantList = ({ property }: any) => {
                   />
 
                 </div>
-                <Button variant="outline" size="icon" className="shrink-0">
-                  <Filter className="h-4 w-4" />
-                </Button>
+                <Select value={statusFilter} onValueChange={setStatusFilter}>
+                  <SelectTrigger className="w-36 shrink-0">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All statuses</SelectItem>
+                    <SelectItem value="active">Active</SelectItem>
+                    <SelectItem value="inactive">Inactive</SelectItem>
+                  </SelectContent>
+                </Select>
 
               </div>
             </div>
@@ -132,10 +151,10 @@ const TenantList = ({ property }: any) => {
                   <thead>
                     <tr className="border-b border-border/70">
                       <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Title<AutoHint for="Title" /></th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Name<AutoHint for="Name" /></th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Email<AutoHint for="Email" /></th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Phone<AutoHint for="Phone" /></th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Type<AutoHint for="Type" /></th>
+                      <SortableTh sortKey="name" sort={sort} onSort={toggleSort} className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Name<AutoHint for="Name" /></SortableTh>
+                      <SortableTh sortKey="email" sort={sort} onSort={toggleSort} className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Email<AutoHint for="Email" /></SortableTh>
+                      <SortableTh sortKey="mobile" sort={sort} onSort={toggleSort} className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Phone<AutoHint for="Phone" /></SortableTh>
+                      <SortableTh sortKey="type" sort={sort} onSort={toggleSort} className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Type<AutoHint for="Type" /></SortableTh>
                       <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Status<AutoHint for="Status" /></th>
                       <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Actions<AutoHint for="Actions" /></th>
                     </tr>
