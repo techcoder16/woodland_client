@@ -37,6 +37,7 @@ import { useToast } from "@/components/ui/use-toast";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { SortableTh, useSort } from "@/components/SortableTh";
+import { PropertyColumnPicker, usePropertyColumns } from "./PropertyColumnPicker";
 
 const PropertyList = () => {
   const dispatch = useAppDispatch();
@@ -53,6 +54,7 @@ const PropertyList = () => {
   const debouncedPostCode = useDebouncedValue(postCode, 300);
   const debouncedCategory = useDebouncedValue(category, 300);
   const { sort, toggle: toggleSort } = useSort();
+  const { columns, visible, toggle: toggleColumn, reset: resetColumns } = usePropertyColumns();
   const navigate = useNavigate();
   const { toast } = useToast();
   const { properties, totalPages, loading } = useAppSelector(
@@ -184,6 +186,7 @@ const PropertyList = () => {
             <Archive className="mr-2 h-4 w-4" />
             {occupancyState === "ARCHIVED" ? "Back to properties" : "View Archived Properties"}
           </Button>
+        <PropertyColumnPicker visible={visible} toggle={toggleColumn} reset={resetColumns} />
         <Button className="ml-auto" onClick={() => navigate("/property/add")}>
             <Plus className="mr-2 h-4 w-4" />
             Add Property
@@ -198,14 +201,14 @@ const PropertyList = () => {
         <table className="w-full text-sm">
   <thead>
     <tr className="border-b border-border/70">
-      <SortableTh sortKey="propertyNumber" sort={sort} onSort={toggleSort} className="px-4 py-3 text-left font-medium text-muted-foreground text-xs">No</SortableTh>
-      <SortableTh sortKey="address" sort={sort} onSort={toggleSort} className="px-4 py-3 text-left font-medium text-muted-foreground text-xs">Address<AutoHint for="Address" /></SortableTh>
-      <SortableTh sortKey="country" sort={sort} onSort={toggleSort} className="px-4 py-3 text-left font-medium text-muted-foreground text-xs">Country<AutoHint for="Country" /></SortableTh>
-      <SortableTh sortKey="category" sort={sort} onSort={toggleSort} className="px-4 py-3 text-left font-medium text-muted-foreground text-xs">Category</SortableTh>
-      <th className="px-4 py-3 text-left font-medium text-muted-foreground text-xs">Status<AutoHint for="Status" /></th>
-      <SortableTh sortKey="status" sort={sort} onSort={toggleSort} className="px-4 py-3 text-left font-medium text-muted-foreground text-xs">Property Status</SortableTh>
-      <SortableTh sortKey="price" sort={sort} onSort={toggleSort} className="px-4 py-3 text-left font-medium text-muted-foreground text-xs">Price</SortableTh>
-
+      {columns.map((c) =>
+        c.sortKey ? (
+          <SortableTh key={c.key} sortKey={c.sortKey} sort={sort} onSort={toggleSort} className="px-4 py-3 text-left font-medium text-muted-foreground text-xs whitespace-nowrap">{c.label}</SortableTh>
+        ) : (
+          <th key={c.key} className="px-4 py-3 text-left font-medium text-muted-foreground text-xs whitespace-nowrap">{c.label}</th>
+        )
+      )}
+      <th className="px-4 py-3" />
     </tr>
   </thead>
   <tbody>
@@ -216,38 +219,9 @@ const PropertyList = () => {
           className="border-b border-border/50 hover:bg-muted/40 transition-colors cursor-pointer"
           onClick={() => handleManageProperty(property)}
         >
-          <td className="px-4 py-3">{formatPropertyReference(property.propertyNumber)}</td>
-          <td className="px-4 py-3">
-            {property.addressLine1}, {property.town}
-          </td>
-          <td className="px-4 py-3">{property.country}</td>
-          <td className="px-4 py-3">{property.category}</td>
-          <td className="px-4 py-3 text-center">
-            <span
-              className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                property.occupancyState === "OCCUPIED"
-                  ? "bg-success/10 text-success"
-                  : property.occupancyState === "ARCHIVED"
-                  ? "bg-muted text-muted-foreground"
-                  : "bg-warning/10 text-warning"
-              }`}
-            >
-              {property.occupancyState === "OCCUPIED" ? "Occupied" : property.occupancyState === "ARCHIVED" ? "Archived" : "Vacant"}
-            </span>
-          </td>
-          <td className="px-4 py-3 text-center">
-            <span
-              className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                property.propertyStatus === "PUBLISHED"
-                  ? "bg-primary/10 text-primary"
-                  : "bg-secondary text-secondary-foreground"
-              }`}
-            >
-              {property.propertyStatus === "PUBLISHED" ? "Published" : "Draft"}
-            </span>
-          </td>
-          <td className="px-4 py-3">{property.price}</td>
-       
+          {columns.map((c) => (
+            <td key={c.key} className="px-4 py-3">{c.render(property)}</td>
+          ))}
           <td className="px-4 py-3 text-right" onClick={(e) => e.stopPropagation()}>
        <div className="flex items-center justify-end gap-1.5">
        <Button size="sm" variant="outline" className="h-7 whitespace-nowrap" onClick={() => handleEditProperty(property)}>
@@ -297,7 +271,7 @@ const PropertyList = () => {
       ))
     ) : (
       <tr>
-        <td colSpan={9} className="px-4 py-8 text-center text-muted-foreground">
+        <td colSpan={columns.length + 1} className="px-4 py-8 text-center text-muted-foreground">
           No properties found
         </td>
       </tr>
