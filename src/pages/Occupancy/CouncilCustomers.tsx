@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { SortableTh, sortRows, useSort } from "@/components/SortableTh";
 import { AutoHint } from "@/components/ui/hint";
 import { Building2, Search } from "lucide-react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
@@ -18,6 +19,8 @@ export default function CouncilCustomers({ embedded = false }: { embedded?: bool
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const debounced = useDebouncedValue(search, 300);
+  const { sort, toggle } = useSort({ sortBy: "name", sortOrder: "asc" });
+  const sortedCouncils = sortRows(councils, sort, (c, k) => (k === "name" ? c.name : c.liveOccupancies ?? 0));
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -50,8 +53,8 @@ export default function CouncilCustomers({ embedded = false }: { embedded?: bool
             <table className="min-w-full text-sm">
               <thead>
                 <tr className="border-b border-border/70 text-left text-xs text-muted-foreground">
-                  <th className="px-4 py-3 font-medium">Council<AutoHint for="Council" /></th>
-                  <th className="px-4 py-3 font-medium">Live Occupancies</th>
+                  <SortableTh sortKey="name" sort={sort} onSort={toggle} className="px-4 py-3 font-medium">Council<AutoHint for="Council" /></SortableTh>
+                  <SortableTh sortKey="live" sort={sort} onSort={toggle} className="px-4 py-3 font-medium">Live Occupancies</SortableTh>
                 </tr>
               </thead>
               <tbody>
@@ -65,7 +68,7 @@ export default function CouncilCustomers({ embedded = false }: { embedded?: bool
                     </td>
                   </tr>
                 ) : (
-                  councils.map((c) => (
+                  sortedCouncils.map((c) => (
                     <tr key={c.id} className="border-b border-border/50 hover:bg-muted/40">
                       <td className="px-4 py-3 font-medium">{c.name}</td>
                       <td className="px-4 py-3 tabular-nums">{c.liveOccupancies ?? 0}</td>

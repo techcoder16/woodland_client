@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { SortableTh, sortRows, useSort } from "@/components/SortableTh";
 import { AutoHint } from "@/components/ui/hint";
 import { useNavigate } from "react-router-dom";
 import { AlertCircle, CheckCircle2, ChevronLeft, ChevronRight, Clock, FileQuestion, Search, ShieldCheck } from "lucide-react";
@@ -72,6 +73,7 @@ export default function ComplianceOverview() {
     });
   }, []);
 
+  const { sort, toggle } = useSort({ sortBy: "expiry", sortOrder: "asc" });
   const rows = useMemo(() => {
     if (!data) return [];
     const term = search.trim().toLowerCase();
@@ -87,9 +89,10 @@ export default function ComplianceOverview() {
     });
   }, [data, filter, type, search]);
 
-  useEffect(() => setPage(1), [filter, type, search]);
+  useEffect(() => setPage(1), [filter, type, search, sort]);
+  const sortedRows = useMemo(() => sortRows(rows, sort, (r, k) => ({ property: r.address, cert: r.typeLabel, expiry: r.expiryDate, days: r.expiryDate, status: r.status })[k]), [rows, sort]);
   const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
-  const visible = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const visible = sortedRows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   const cards: { key: Filter; label: string; value: number; hint: string; icon: typeof AlertCircle; tone: string }[] = data ? [
     { key: "EXPIRED", label: "Expired", value: data.summary.expired, hint: "Requires immediate action", icon: AlertCircle, tone: "border-red-200 bg-red-50/70 text-red-600 dark:border-red-500/30 dark:bg-red-500/5" },
@@ -183,11 +186,11 @@ export default function ComplianceOverview() {
         <table className="w-full text-sm">
           <thead className="bg-muted/40 text-left text-xs text-muted-foreground">
             <tr>
-              <th className="px-4 py-2.5 font-medium">Property</th>
-              <th className="px-4 py-2.5 font-medium">Certificate</th>
-              <th className="px-4 py-2.5 font-medium">Expiry Date<AutoHint for="Expiry Date" /></th>
-              <th className="px-4 py-2.5 text-right font-medium">Days Left</th>
-              <th className="px-4 py-2.5 font-medium">Status<AutoHint for="Status" /></th>
+              <SortableTh sortKey="property" sort={sort} onSort={toggle} className="px-4 py-2.5 font-medium">Property</SortableTh>
+              <SortableTh sortKey="cert" sort={sort} onSort={toggle} className="px-4 py-2.5 font-medium">Certificate</SortableTh>
+              <SortableTh sortKey="expiry" sort={sort} onSort={toggle} className="px-4 py-2.5 font-medium">Expiry Date<AutoHint for="Expiry Date" /></SortableTh>
+              <SortableTh sortKey="days" sort={sort} onSort={toggle} className="px-4 py-2.5 text-right font-medium">Days Left</SortableTh>
+              <SortableTh sortKey="status" sort={sort} onSort={toggle} className="px-4 py-2.5 font-medium">Status<AutoHint for="Status" /></SortableTh>
               <th className="px-4 py-2.5 text-right font-medium">Action</th>
             </tr>
           </thead>

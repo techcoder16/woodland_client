@@ -1,5 +1,6 @@
 // Compliance > Inspections: every property's inspections in one list.
 import { useEffect, useMemo, useState } from "react";
+import { SortableTh, sortRows, useSort } from "@/components/SortableTh";
 import { useNavigate } from "react-router-dom";
 import { ChevronLeft, ChevronRight, ClipboardCheck, Download, Eye, Search } from "lucide-react";
 import { toast } from "sonner";
@@ -33,6 +34,7 @@ export default function ComplianceInspections() {
   const [data, setData] = useState<Row[] | null>(null);
   const [error, setError] = useState("");
   const [type, setType] = useState("all");
+  const { sort, toggle } = useSort({ sortBy: "date", sortOrder: "desc" });
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
 
@@ -57,9 +59,10 @@ export default function ComplianceInspections() {
     });
   }, [data, type, search]);
 
-  useEffect(() => setPage(1), [type, search]);
+  useEffect(() => setPage(1), [type, search, sort]);
+  const sortedRows = useMemo(() => sortRows(rows, sort, (r, k) => ({ property: r.property?.addressLine1, type: r.inspectionType, date: r.inspectionDate, notes: r.notes, addedBy: r.createdByName })[k]), [rows, sort]);
   const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
-  const visible = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const visible = sortedRows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   const counts = useMemo(() => {
     const c: Record<string, number> = {};
@@ -117,12 +120,12 @@ export default function ComplianceInspections() {
             <table className="w-full text-[15px] leading-relaxed">
               <thead className="bg-muted/40 text-left text-sm text-muted-foreground">
                 <tr>
-                  <th className="px-5 py-4 font-medium">Property</th>
-                  <th className="px-5 py-4 font-medium">Inspection type</th>
-                  <th className="px-5 py-4 font-medium">Date</th>
+                  <SortableTh sortKey="property" sort={sort} onSort={toggle} className="px-5 py-4 font-medium">Property</SortableTh>
+                  <SortableTh sortKey="type" sort={sort} onSort={toggle} className="px-5 py-4 font-medium">Inspection type</SortableTh>
+                  <SortableTh sortKey="date" sort={sort} onSort={toggle} className="px-5 py-4 font-medium">Date</SortableTh>
                   <th className="px-5 py-4 font-medium">Report</th>
-                  <th className="px-5 py-4 font-medium">Notes</th>
-                  <th className="px-5 py-4 font-medium">Added by</th>
+                  <SortableTh sortKey="notes" sort={sort} onSort={toggle} className="px-5 py-4 font-medium">Notes</SortableTh>
+                  <SortableTh sortKey="addedBy" sort={sort} onSort={toggle} className="px-5 py-4 font-medium">Added by</SortableTh>
                   <th className="px-5 py-4 text-right font-medium">Action</th>
                 </tr>
               </thead>

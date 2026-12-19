@@ -1,4 +1,5 @@
 ﻿import { useState, useEffect, useMemo } from "react";
+import { SortableTh, useSort } from "@/components/SortableTh";
 import { contractorLabel, jobStatusLabel } from "@/utils/contractorLabel";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -176,6 +177,7 @@ const MaintenanceList = () => {
   const [statusFilter, setStatusFilter] = useState<JobStatusFilter | "">("ACTIVE"); // default hides completed/cancelled
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const { sort, toggle: toggleSort } = useSort();
   const [isCreatingJob, setIsCreatingJob] = useState(false);
 
   // Changing the status filter always resets to page 1 — combined into one
@@ -185,13 +187,13 @@ const MaintenanceList = () => {
   // request could resolve after the correct one and overwrite it.
   useEffect(() => {
     setCurrentPage(1);
-    dispatch(fetchJobTypes({ page: 1, limit: 20, status: statusFilter || undefined, search: debouncedSearch || undefined }));
+    dispatch(fetchJobTypes({ page: 1, limit: 20, status: statusFilter || undefined, search: debouncedSearch || undefined, ...sort }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dispatch, statusFilter, debouncedSearch]);
+  }, [dispatch, statusFilter, debouncedSearch, sort]);
 
   useEffect(() => {
     if (currentPage === 1) return; // already fetched by the effect above
-    dispatch(fetchJobTypes({ page: currentPage, limit: 20, status: statusFilter || undefined, search: debouncedSearch || undefined }));
+    dispatch(fetchJobTypes({ page: currentPage, limit: 20, status: statusFilter || undefined, search: debouncedSearch || undefined, ...sort }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch, currentPage]);
 
@@ -244,7 +246,7 @@ const MaintenanceList = () => {
   };
 
   const refreshList = () => {
-    dispatch(fetchJobTypes({ page: currentPage, limit: 20, status: statusFilter || undefined, search: debouncedSearch || undefined }));
+    dispatch(fetchJobTypes({ page: currentPage, limit: 20, status: statusFilter || undefined, search: debouncedSearch || undefined, ...sort }));
     reloadSummary();
   };
 
@@ -536,14 +538,14 @@ const MaintenanceList = () => {
                 <thead className="bg-background">
                   <tr className="border-b border-border/70">
                     <th className="px-3 py-3 text-center text-xs font-medium text-muted-foreground">Landlord<InfoHint text="Red = the landlord replied and nobody has read it yet. Black = landlord emailed (reply read). Opening the job's Landlord emails tab turns red to black." /></th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Date<InfoHint text="Date the job was logged." /></th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Due<InfoHint text="When the work is due. Shown in red once it is overdue." /></th>
-                                        <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Address<InfoHint text="The property this job is for." /></th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Description<InfoHint text="What needs doing." /></th>
+                    <SortableTh sortKey="created" sort={sort} onSort={toggleSort} className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Date<InfoHint text="Date the job was logged." /></SortableTh>
+                    <SortableTh sortKey="due" sort={sort} onSort={toggleSort} className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Due<InfoHint text="When the work is due. Shown in red once it is overdue." /></SortableTh>
+                                        <SortableTh sortKey="property" sort={sort} onSort={toggleSort} className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Address<InfoHint text="The property this job is for." /></SortableTh>
+                    <SortableTh sortKey="job" sort={sort} onSort={toggleSort} className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Description<InfoHint text="What needs doing." /></SortableTh>
                     <th className="px-4 py-3 text-center text-xs font-medium text-muted-foreground">Resp.<InfoHint text="Who is responsible: L = Landlord, T = Tenant, I = Internal (Woodland), C = Council." /></th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Priority<InfoHint text="How urgent the job is: Critical (red), High (orange), Medium (yellow), Low (pink)." /></th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Contractor<InfoHint text="The contractor assigned to carry out the work." /></th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Status<InfoHint text="Where the job is: Open, Awaiting Authorisation, Quoting, Assigned, In Progress, Pending (contractor finished, awaiting sign-off), Completed or Cancelled." /></th>
+                    <SortableTh sortKey="priority" sort={sort} onSort={toggleSort} className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Priority<InfoHint text="How urgent the job is: Critical (red), High (orange), Medium (yellow), Low (pink)." /></SortableTh>
+                    <SortableTh sortKey="contractor" sort={sort} onSort={toggleSort} className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Contractor<InfoHint text="The contractor assigned to carry out the work." /></SortableTh>
+                    <SortableTh sortKey="status" sort={sort} onSort={toggleSort} className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Status<InfoHint text="Where the job is: Open, Awaiting Authorisation, Quoting, Assigned, In Progress, Pending (contractor finished, awaiting sign-off), Completed or Cancelled." /></SortableTh>
                     <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Notes<InfoHint text="The latest note someone added to the job." /></th>
                     <th className="px-4 py-3 text-center text-xs font-medium text-muted-foreground">Actions<InfoHint text="Click any row to open the job." /></th>
                   </tr>

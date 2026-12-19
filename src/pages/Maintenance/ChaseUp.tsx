@@ -1,6 +1,7 @@
 ﻿// Jobs that need chasing: due soon, overdue, or past their chase-up time.
 // Same table as the Jobs list; click a row to open its assign box and notes.
 import { contractorLabel, jobRef, jobStatusLabel } from "@/utils/contractorLabel";
+import { SortableTh, sortRows, useSort } from "@/components/SortableTh";
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -20,7 +21,7 @@ import { useAuth } from "@/context/AuthContext";
 import { Department } from "@/types/permissions";
 import { priorityBadgeClass, statusBadgeClass, statusRowClass } from "@/utils/priorityStyle";
 import { formatLondonDateTime, isJobOverdue, jobDueValue } from "@/utils/maintenanceSla";
-import { addJobNote } from "./jobActions";
+import { addJobNote, formatJobAddress } from "./jobActions";
 import { AddressCell, DueCell } from "./jobCells";
 
 const STATUS_LABELS: Partial<Record<ReportingStatus, string>> = {
@@ -72,7 +73,14 @@ const ChaseUp = () => {
     load();
   }, [load]);
 
-  const sorted = useMemo(() => [...jobs].sort((a, b) => dueKey(a) - dueKey(b)), [jobs]);
+  const { sort, toggle } = useSort();
+  const sorted = useMemo(
+    () =>
+      sort.sortBy
+        ? sortRows(jobs, sort, (j, k) => ({ id: j.id, date: j.createdAt, address: formatJobAddress(j.property), description: j.description, due: dueKey(j) === Number.POSITIVE_INFINITY ? null : dueKey(j), status: j.status, contractor: j.contractorRef?.name })[k])
+        : [...jobs].sort((a, b) => dueKey(a) - dueKey(b)),
+    [jobs, sort],
+  );
 
   // Same rule as the job page and the server: a contractor can be (re)assigned when
   // none is set, the contractor has finished, or the job is overdue.
@@ -133,13 +141,13 @@ const ChaseUp = () => {
               <table className="min-w-full border-collapse table-auto">
                 <thead className="bg-background">
                   <tr className="border-b border-border/70">
-                    <th className={th}>Job ID<InfoHint text="The job's reference." /></th>
-                    <th className={th}>Date<InfoHint text="Date the job was logged." /></th>
-                    <th className={th}>Address<InfoHint text="The property this job is for." /></th>
-                    <th className={th}>Description<InfoHint text="What needs doing." /></th>
-                    <th className={th}>Due date<InfoHint text="When the work is due. Shown in red once it is overdue." /></th>
-                    <th className={th}>Status<InfoHint text="Awaiting Authorisation chases the landlord; Assigned / In Progress chases the contractor." /></th>
-                    <th className={th}>Contractor<InfoHint text="The contractor assigned to the job." /></th>
+                    <SortableTh sortKey="id" sort={sort} onSort={toggle} className={th}>Job ID<InfoHint text="The job's reference." /></SortableTh>
+                    <SortableTh sortKey="date" sort={sort} onSort={toggle} className={th}>Date<InfoHint text="Date the job was logged." /></SortableTh>
+                    <SortableTh sortKey="address" sort={sort} onSort={toggle} className={th}>Address<InfoHint text="The property this job is for." /></SortableTh>
+                    <SortableTh sortKey="description" sort={sort} onSort={toggle} className={th}>Description<InfoHint text="What needs doing." /></SortableTh>
+                    <SortableTh sortKey="due" sort={sort} onSort={toggle} className={th}>Due date<InfoHint text="When the work is due. Shown in red once it is overdue." /></SortableTh>
+                    <SortableTh sortKey="status" sort={sort} onSort={toggle} className={th}>Status<InfoHint text="Awaiting Authorisation chases the landlord; Assigned / In Progress chases the contractor." /></SortableTh>
+                    <SortableTh sortKey="contractor" sort={sort} onSort={toggle} className={th}>Contractor<InfoHint text="The contractor assigned to the job." /></SortableTh>
                     <th className={th}>Note<InfoHint text="The latest note someone added. Open a row to see all the chase-up notes." /></th>
                     <th className="px-4 py-3 text-center text-xs font-medium text-muted-foreground">Actions</th>
                   </tr>
