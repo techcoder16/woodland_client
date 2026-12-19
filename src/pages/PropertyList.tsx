@@ -38,6 +38,7 @@ import DashboardLayout from "@/components/layout/DashboardLayout";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { SortableTh, useSort } from "@/components/SortableTh";
 import { PropertyColumnPicker, usePropertyColumns } from "./PropertyColumnPicker";
+import { PROPERTY_COLUMNS } from "./propertyColumns";
 
 const PropertyList = () => {
   const dispatch = useAppDispatch();
@@ -59,7 +60,12 @@ const PropertyList = () => {
     setCurrentPage(1);
     baseToggleSort(key);
   };
-  const { columns, visible, toggle: toggleColumn, reset: resetColumns } = usePropertyColumns();
+  const { columns: pickedColumns, visible, toggle: toggleColumn, reset: resetColumns } = usePropertyColumns();
+  // The archived view always shows when each property was archived.
+  const columns =
+    occupancyState === "ARCHIVED" && !pickedColumns.some((c) => c.key === "archivedAt")
+      ? [...pickedColumns, PROPERTY_COLUMNS.find((c) => c.key === "archivedAt")!]
+      : pickedColumns;
   const navigate = useNavigate();
   const { toast } = useToast();
   const { properties, totalPages, loading } = useAppSelector(

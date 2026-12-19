@@ -47,6 +47,7 @@ export const PROPERTY_COLUMNS: PropertyColumn[] = [
   { key: "occupancy", label: "Status", defaultVisible: true, render: occupancyBadge },
   { key: "propertyStatus", label: "Property Status", sortKey: "status", defaultVisible: true, render: publishBadge },
   { key: "price", label: "Price", sortKey: "price", defaultVisible: true, render: (p) => dash(p.price) },
+  { key: "archivedAt", label: "Archived on", sortKey: "archivedAt", render: (p) => (p.archivedAt ? new Date(p.archivedAt).toLocaleDateString("en-GB") : "-") },
   { key: "landlord", label: "Landlord", sortKey: "landlord", render: (p) => dash([p.vendor?.firstName, p.vendor?.lastName].filter(Boolean).join(" ")) },
   { key: "postCode", label: "Postcode", sortKey: "postCode", render: (p) => dash(p.postCode) },
   { key: "town", label: "Town", sortKey: "town", render: (p) => dash(p.town) },
