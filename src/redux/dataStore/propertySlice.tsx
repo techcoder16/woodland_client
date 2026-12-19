@@ -1,3 +1,4 @@
+import { extraQuery } from "@/helper/listQuery";
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { DEFAULT_COOKIE_GETTER } from "@/helper/Cookie";
 import getApi from "@/helper/getApi";
@@ -42,7 +43,8 @@ export const fetchProperties = createAsyncThunk(
       country,
       propertyStatus,
       occupancyState,
-    }: { page: number; search: string; category?: string; status?: string; postCode?: string; country?: string; propertyStatus?: string; occupancyState?: string },
+      ...extra
+    }: { page: number; search: string; category?: string; status?: string; postCode?: string; country?: string; propertyStatus?: string; occupancyState?: string; [key: string]: any },
     { rejectWithValue }
   ) => {
     try {
@@ -53,7 +55,7 @@ export const fetchProperties = createAsyncThunk(
         category ? `&category=${category}` : ""
       }${status ? `&status=${status}` : ""}${postCode ? `&postCode=${postCode}` : ""}${
         country ? `&country=${country}` : ""
-      }${propertyStatus ? `&propertyStatus=${propertyStatus}` : ""}${occupancyState ? `&occupancyState=${occupancyState}` : ""}`;
+      }${propertyStatus ? `&propertyStatus=${propertyStatus}` : ""}${occupancyState ? `&occupancyState=${occupancyState}` : ""}${extraQuery(extra)}`;
       const data:any = await getApi("properties", params, headers);
       return { items: data?.items ?? [], totalPages: data?.totalPages ?? 1 };
     } catch (error: any) {

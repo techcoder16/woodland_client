@@ -31,45 +31,58 @@ const Message = ({ item }: { item: LandlordCommunication }) => {
   const incoming = item.direction === "IN";
   // A sent mail is logged as field lines, then "Message:" and what was typed.
   const [fields, typed] = (item.body ?? "").split(/\r?\nMessage:\r?\n/);
-  const [text, folded] = incoming ? splitQuoted(item.body ?? "") : [typed?.trim() ?? "", fields.trim()];
-  const byEmail = item.actorName?.includes("@");
+  const [text, quoted] = incoming ? splitQuoted(item.body ?? "") : [typed?.trim() ?? "", ""];
+  const details = incoming
+    ? []
+    : fields.split(/\r?\n/).map((line) => line.match(/^([^:]+):\s*(.*)$/)).filter((m) => m && m[1] !== "To");
   const to = Array.isArray(item.toEmails) ? item.toEmails.join(", ") : item.toEmails;
+  const byEmail = item.actorName?.includes("@");
   const name = incoming ? "Landlord" : item.actorName || "Woodland";
-  const detail = incoming ? (byEmail ? item.actorName : `logged by ${item.actorName || "staff"}`) : to && `to ${to}`;
+  const address = incoming ? (byEmail ? item.actorName : `Logged by ${item.actorName || "staff"}`) : to && `To ${to}`;
 
   return (
-    <div className={cn("flex gap-3", !incoming && "flex-row-reverse")}>
-      <span
-        className={cn(
-          "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
-          incoming ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
-        )}
-      >
-        {name.split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase()}
-      </span>
-      <div className={cn("min-w-0 max-w-[80%] space-y-1", !incoming && "flex flex-col items-end")}>
-        <div className="text-xs text-muted-foreground">
-          <span className="font-medium text-foreground">{name}</span> · {formatLondonDateTime(item.createdAt)}
-        </div>
-        <div
+    <article className={cn("px-4 py-4 sm:px-5", incoming && "border-l-4 border-l-primary bg-primary/5")}>
+      <header className="flex items-start gap-3">
+        <span
           className={cn(
-            "rounded-2xl border px-4 py-3 text-sm",
-            incoming ? "rounded-tl-sm border-primary/30 bg-primary/5" : "rounded-tr-sm border-border/70 bg-muted/40",
+            "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
+            incoming ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
           )}
         >
-          <div className="whitespace-pre-wrap break-words">
-            {text || <span className="text-muted-foreground">Job update sent</span>}
-          </div>
-          {folded && (
-            <details className="mt-2 text-xs text-muted-foreground">
-              <summary className="cursor-pointer select-none">{incoming ? "Show earlier text" : "Show job details"}</summary>
-              <p className="mt-2 whitespace-pre-wrap break-words border-l-2 border-border pl-3">{folded}</p>
-            </details>
-          )}
+          {name.split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase()}
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="text-sm font-semibold">{name}</div>
+          {address && <div className="break-all text-xs text-muted-foreground">{address}</div>}
         </div>
-        {detail && <div className="break-all text-xs text-muted-foreground">{detail}</div>}
+        <time className="shrink-0 text-xs text-muted-foreground">{formatLondonDateTime(item.createdAt)}</time>
+      </header>
+
+      <div className="mt-3 space-y-2 sm:pl-12">
+        <p className={cn("whitespace-pre-wrap break-words text-sm leading-relaxed", !text && "text-muted-foreground")}>
+          {text || "Job details sent, with no message."}
+        </p>
+        {details.length > 0 && (
+          <details className="text-xs">
+            <summary className="cursor-pointer select-none text-muted-foreground">Job details sent</summary>
+            <dl className="mt-2 grid grid-cols-[7rem_1fr] gap-x-3 gap-y-1 rounded-md border bg-muted/30 p-3">
+              {details.map((m) => (
+                <div key={m![1]} className="contents">
+                  <dt className="text-muted-foreground">{m![1]}</dt>
+                  <dd className="break-words">{m![2]}</dd>
+                </div>
+              ))}
+            </dl>
+          </details>
+        )}
+        {quoted && (
+          <details className="text-xs text-muted-foreground">
+            <summary className="cursor-pointer select-none">Show earlier text</summary>
+            <p className="mt-2 whitespace-pre-wrap break-words border-l-2 border-border pl-3">{quoted}</p>
+          </details>
+        )}
       </div>
-    </div>
+    </article>
   );
 };
 
@@ -154,9 +167,6 @@ const JobLandlordEmails = ({ jobId, reloadKey, canManage = false, onSent }: { jo
     };
   }, [jobId, reloadKey, localKey]);
 
-  // The API returns newest first; a conversation reads oldest first.
-  const thread = [...(items ?? [])].reverse();
-
   return (
     <Card className="overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 px-4 py-3">
@@ -172,21 +182,8 @@ const JobLandlordEmails = ({ jobId, reloadKey, canManage = false, onSent }: { jo
         </Button>
       </div>
 
-      <div className="max-h-[55vh] space-y-5 overflow-y-auto p-4">
-        {items === null ? (
-          <p className="py-8 text-center text-sm text-muted-foreground">Loading...</p>
-        ) : thread.length === 0 ? (
-          <div className="py-8 text-center">
-            <Mail className="mx-auto mb-2 h-8 w-8 text-muted-foreground" />
-            <p className="text-sm text-muted-foreground">No emails with the landlord about this job yet.</p>
-          </div>
-        ) : (
-          thread.map((item) => <Message key={item.id} item={item} />)
-        )}
-      </div>
-
       {canManage && (
-        <div className="space-y-2 border-t border-border/70 bg-muted/20 p-4">
+        <div className="space-y-2 border-b border-border/70 bg-muted/20 p-4 sm:px-5">
           <Textarea
             rows={3}
             className="bg-background"
@@ -213,6 +210,19 @@ const JobLandlordEmails = ({ jobId, reloadKey, canManage = false, onSent }: { jo
           )}
         </div>
       )}
+
+      <div className="divide-y divide-border/70">
+        {items === null ? (
+          <p className="py-8 text-center text-sm text-muted-foreground">Loading...</p>
+        ) : items.length === 0 ? (
+          <div className="py-8 text-center">
+            <Mail className="mx-auto mb-2 h-8 w-8 text-muted-foreground" />
+            <p className="text-sm text-muted-foreground">No emails with the landlord about this job yet.</p>
+          </div>
+        ) : (
+          items.map((item) => <Message key={item.id} item={item} />)
+        )}
+      </div>
     </Card>
   );
 };

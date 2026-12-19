@@ -13,6 +13,7 @@ import {
   Plus,
   Search,
 } from "lucide-react";
+import { SortableTh, useSort } from "@/components/SortableTh";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -95,6 +96,7 @@ export default function OccupancyList() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [page, setPage] = useState(1);
+  const { sort, toggle: toggleSort } = useSort();
 
   const [items, setItems] = useState<Occupancy[]>([]);
   const [total, setTotal] = useState(0);
@@ -118,13 +120,15 @@ export default function OccupancyList() {
     if (councilFilter !== "all") params.set("councilCustomerId", councilFilter);
     if (from) params.set("from", from);
     if (to) params.set("to", to);
+    if (sort.sortBy) params.set("sortBy", sort.sortBy);
+    if (sort.sortOrder) params.set("sortOrder", sort.sortOrder);
     const { data, error } = await get<{ items: Occupancy[]; total: number; totalPages: number }>(`occupancy?${params}`);
     if (error) toast.error(error.message);
     setItems(data?.items || []);
     setTotal(data?.total || 0);
     setTotalPages(data?.totalPages || 1);
     setLoading(false);
-  }, [page, debouncedSearch, effectiveStatus, effectiveType, councilFilter, from, to]);
+  }, [page, debouncedSearch, effectiveStatus, effectiveType, councilFilter, from, to, sort]);
 
   const loadSide = useCallback(async () => {
     const [s, c] = await Promise.all([
@@ -145,7 +149,7 @@ export default function OccupancyList() {
 
   useEffect(() => {
     setPage(1);
-  }, [tab, debouncedSearch, statusFilter, typeFilter, councilFilter, from, to]);
+  }, [tab, debouncedSearch, statusFilter, typeFilter, councilFilter, from, to, sort]);
 
   // Every backend status with its count; the donut hides zero slices.
   const donutRows = useMemo(
@@ -273,14 +277,14 @@ export default function OccupancyList() {
                   <table className="min-w-full text-sm">
                     <thead>
                       <tr className="border-b border-border/70 text-left text-xs text-muted-foreground">
-                        <th className="px-4 py-3 font-medium">Property</th>
-                        <th className="px-4 py-3 font-medium">Type<AutoHint for="Type" /></th>
+                        <SortableTh sortKey="property" sort={sort} onSort={toggleSort} className="px-4 py-3 font-medium">Property</SortableTh>
+                        <SortableTh sortKey="type" sort={sort} onSort={toggleSort} className="px-4 py-3 font-medium">Type<AutoHint for="Type" /></SortableTh>
                         <th className="px-4 py-3 font-medium">Council / Customer (Payer)</th>
-                        <th className="px-4 py-3 font-medium">Occupier / Household</th>
-                        <th className="px-4 py-3 font-medium">Start Date</th>
-                        <th className="px-4 py-3 font-medium">End Date</th>
-                        <th className="px-4 py-3 font-medium">Rate / Rent</th>
-                        <th className="px-4 py-3 font-medium">Status<AutoHint for="Status" /></th>
+                        <SortableTh sortKey="occupier" sort={sort} onSort={toggleSort} className="px-4 py-3 font-medium">Occupier / Household</SortableTh>
+                        <SortableTh sortKey="moveInDate" sort={sort} onSort={toggleSort} className="px-4 py-3 font-medium">Start Date</SortableTh>
+                        <SortableTh sortKey="expectedMoveOutDate" sort={sort} onSort={toggleSort} className="px-4 py-3 font-medium">End Date</SortableTh>
+                        <SortableTh sortKey="rateAmount" sort={sort} onSort={toggleSort} className="px-4 py-3 font-medium">Rate / Rent</SortableTh>
+                        <SortableTh sortKey="status" sort={sort} onSort={toggleSort} className="px-4 py-3 font-medium">Status<AutoHint for="Status" /></SortableTh>
                       </tr>
                     </thead>
                     <tbody>

@@ -36,6 +36,8 @@ import { fetchProperties, deleteProperty } from "@/redux/dataStore/propertySlice
 import { useToast } from "@/components/ui/use-toast";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { SortableTh, useSort } from "@/components/SortableTh";
+import { PropertyColumnPicker, usePropertyColumns } from "./PropertyColumnPicker";
 
 const PropertyList = () => {
   const dispatch = useAppDispatch();
@@ -47,6 +49,17 @@ const PropertyList = () => {
   // Occupied / Vacant / Archived. "" = every property that is not archived.
   const [occupancyState, setOccupancyState] = useState("");
   const [reload, setReload] = useState(0);
+  const [postCode, setPostCode] = useState("");
+  const [category, setCategory] = useState("");
+  const debouncedPostCode = useDebouncedValue(postCode, 300);
+  const debouncedCategory = useDebouncedValue(category, 300);
+  const { sort, toggle: baseToggleSort } = useSort();
+  // Sorting goes back to page 1 in the same update, so only one request is made.
+  const toggleSort = (key: string) => {
+    setCurrentPage(1);
+    baseToggleSort(key);
+  };
+  const { columns, visible, toggle: toggleColumn, reset: resetColumns } = usePropertyColumns();
   const navigate = useNavigate();
   const { toast } = useToast();
   const { properties, totalPages, loading } = useAppSelector(
@@ -64,9 +77,17 @@ const PropertyList = () => {
     }
 
     if (occupancyState) params.occupancyState = occupancyState;
+    if (debouncedPostCode) params.postCode = debouncedPostCode;
+    if (debouncedCategory) params.category = debouncedCategory;
+    Object.assign(params, sort);
 
     dispatch(fetchProperties(params));
-  }, [dispatch, currentPage, debouncedSearchTerm, statusFilter, occupancyState, reload]);
+  }, [dispatch, currentPage, debouncedSearchTerm, statusFilter, occupancyState, debouncedPostCode, debouncedCategory, sort, reload]);
+
+  // Any filter or sort change starts again from page 1.
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [debouncedSearchTerm, statusFilter, debouncedPostCode, debouncedCategory]);
 
   const handleArchive = async (property: any, archived: boolean) => {
     const { error } = await patch(`properties/${property.id}/archive`, { archived });
@@ -150,6 +171,18 @@ const PropertyList = () => {
             <option value="VACANT">Vacant</option>
             <option value="ARCHIVED">Archived</option>
           </select>
+          <Input
+            placeholder="Postcode"
+            className="w-32"
+            value={postCode}
+            onChange={(e) => setPostCode(e.target.value)}
+          />
+          <Input
+            placeholder="Category"
+            className="w-36"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+          />
         </div>
 
            
@@ -158,6 +191,7 @@ const PropertyList = () => {
             <Archive className="mr-2 h-4 w-4" />
             {occupancyState === "ARCHIVED" ? "Back to properties" : "View Archived Properties"}
           </Button>
+        <PropertyColumnPicker visible={visible} toggle={toggleColumn} reset={resetColumns} />
         <Button className="ml-auto" onClick={() => navigate("/property/add")}>
             <Plus className="mr-2 h-4 w-4" />
             Add Property
@@ -172,14 +206,14 @@ const PropertyList = () => {
         <table className="w-full text-sm">
   <thead>
     <tr className="border-b border-border/70">
-      <th className="px-4 py-3 text-left font-medium text-muted-foreground text-xs">No</th>
-      <th className="px-4 py-3 text-left font-medium text-muted-foreground text-xs">Address<AutoHint for="Address" /></th>
-      <th className="px-4 py-3 text-left font-medium text-muted-foreground text-xs">Country<AutoHint for="Country" /></th>
-      <th className="px-4 py-3 text-left font-medium text-muted-foreground text-xs">Category</th>
-      <th className="px-4 py-3 text-left font-medium text-muted-foreground text-xs">Status<AutoHint for="Status" /></th>
-      <th className="px-4 py-3 text-left font-medium text-muted-foreground text-xs">Property Status</th>
-      <th className="px-4 py-3 text-left font-medium text-muted-foreground text-xs">Price</th>
-
+      {columns.map((c) =>
+        c.sortKey ? (
+          <SortableTh key={c.key} sortKey={c.sortKey} sort={sort} onSort={toggleSort} className="px-4 py-3 text-left font-medium text-muted-foreground text-xs whitespace-nowrap">{c.label}</SortableTh>
+        ) : (
+          <th key={c.key} className="px-4 py-3 text-left font-medium text-muted-foreground text-xs whitespace-nowrap">{c.label}</th>
+        )
+      )}
+      <th className="px-4 py-3" />
     </tr>
   </thead>
   <tbody>
@@ -190,40 +224,14 @@ const PropertyList = () => {
           className="border-b border-border/50 hover:bg-muted/40 transition-colors cursor-pointer"
           onClick={() => handleManageProperty(property)}
         >
-          <td className="px-4 py-3">{formatPropertyReference(property.propertyNumber)}</td>
-          <td className="px-4 py-3">
-            {property.addressLine1}, {property.town}
-          </td>
-          <td className="px-4 py-3">{property.country}</td>
-          <td className="px-4 py-3">{property.category}</td>
-          <td className="px-4 py-3 text-center">
-            <span
-              className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                property.occupancyState === "OCCUPIED"
-                  ? "bg-success/10 text-success"
-                  : property.occupancyState === "ARCHIVED"
-                  ? "bg-muted text-muted-foreground"
-                  : "bg-warning/10 text-warning"
-              }`}
-            >
-              {property.occupancyState === "OCCUPIED" ? "Occupied" : property.occupancyState === "ARCHIVED" ? "Archived" : "Vacant"}
-            </span>
-          </td>
-          <td className="px-4 py-3 text-center">
-            <span
-              className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                property.propertyStatus === "PUBLISHED"
-                  ? "bg-primary/10 text-primary"
-                  : "bg-secondary text-secondary-foreground"
-              }`}
-            >
-              {property.propertyStatus === "PUBLISHED" ? "Published" : "Draft"}
-            </span>
-          </td>
-          <td className="px-4 py-3">{property.price}</td>
-       
+          {columns.map((c) => (
+            <td key={c.key} className="px-4 py-3">{c.render(property)}</td>
+          ))}
           <td className="px-4 py-3 text-right" onClick={(e) => e.stopPropagation()}>
        <div className="flex items-center justify-end gap-1.5">
+       <Button size="sm" variant="outline" className="h-7 whitespace-nowrap" onClick={() => handleEditProperty(property)}>
+         <Edit className="mr-1 h-3.5 w-3.5" />Edit
+       </Button>
        <Button size="sm" variant="outline" className="h-7 whitespace-nowrap" onClick={() => navigate(`/properties/${property.id}?tab=licences`, { state: { property } })}>Licence</Button>
        <Button size="sm" variant="outline" className="h-7 whitespace-nowrap" onClick={() => navigate(`/properties/${property.id}?tab=inspections`, { state: { property } })}>Inspection</Button>
        <DropdownMenu>
@@ -268,7 +276,7 @@ const PropertyList = () => {
       ))
     ) : (
       <tr>
-        <td colSpan={9} className="px-4 py-8 text-center text-muted-foreground">
+        <td colSpan={columns.length + 1} className="px-4 py-8 text-center text-muted-foreground">
           No properties found
         </td>
       </tr>

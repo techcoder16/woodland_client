@@ -55,9 +55,15 @@ const PropertyInfo = ({ register, watch, clearErrors, setValue, errors, type, pr
   );
 
   const forOptions = [
-    { value: 'lease', label: 'Lease' },
+    { value: 'guaranteed_rent', label: 'Guaranteed Rent' },
     { value: 'management', label: 'Management' },
   ];
+
+  // Properties saved before the rename carry 'lease'; show them as Guaranteed Rent.
+  const forValue = watch('for');
+  useEffect(() => {
+    if (forValue === 'lease') setValue('for', 'guaranteed_rent');
+  }, [forValue, setValue]);
 
   const { vendors } = useAppSelector((state) => state.vendors);
   const selectedVendorId = watch('vendor');

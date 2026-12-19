@@ -1,3 +1,4 @@
+import { extraQuery } from "@/helper/listQuery";
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { get, post, patch, del } from "@/helper/api";
 import { AppDispatch } from "../store";
@@ -30,8 +31,8 @@ const initialState: ContractorState = {
 
 export const fetchContractors = createAsyncThunk(
   "contractors/fetchContractors",
-  async ({ page, search }: { page: number; search: string }, { rejectWithValue }) => {
-    const { data, error } = await get<any>(`contractor/getContractors?page=${page}&limit=10&search=${search}`);
+  async ({ page, search, ...extra }: { page: number; search: string; [key: string]: any }, { rejectWithValue }) => {
+    const { data, error } = await get<any>(`contractor/getContractors?page=${page}&limit=10&search=${search}${extraQuery(extra)}`);
     if (error) {
       return rejectWithValue(error.message || "Failed to fetch contractors");
     }

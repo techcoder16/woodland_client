@@ -340,9 +340,19 @@ const EditProperty = () => {
                     {property.propertyStatus === "DRAFT" ? "Update & Publish" : "Update Property"} <Check className="ml-2 h-4 w-4" />
                   </Button>
                 ) : (
-                  <Button type="button" onClick={handleNext}>
-                    Next <ArrowRight className="ml-2 h-4 w-4" />
-                  </Button>
+                  <div className="flex gap-3">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => onSubmit(form.getValues(), property.propertyStatus === "DRAFT")}
+                      disabled={isSubmitting}
+                    >
+                      {property.propertyStatus === "DRAFT" ? "Save draft" : "Save"} <Check className="ml-2 h-4 w-4" />
+                    </Button>
+                    <Button type="button" onClick={handleNext}>
+                      Next <ArrowRight className="ml-2 h-4 w-4" />
+                    </Button>
+                  </div>
                 )}
               </div>
             </form>

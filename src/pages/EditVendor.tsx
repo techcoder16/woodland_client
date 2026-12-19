@@ -258,13 +258,18 @@ const EditVendor = () => {
                     Save <Check className="ml-2 h-4 w-4" />
                   </Button>
                 ) : (
-                  <Button
-                    key="next"
-                    type="button"
-                    onClick={() => setActiveTab(TAB_ORDER[currentTabIndex + 1])}
-                  >
-                    Next <ChevronRight className="ml-2 h-4 w-4" />
-                  </Button>
+                  <div className="flex gap-3">
+                    <Button key="save-step" type="submit" variant="outline" disabled={isSubmitting}>
+                      Save <Check className="ml-2 h-4 w-4" />
+                    </Button>
+                    <Button
+                      key="next"
+                      type="button"
+                      onClick={() => setActiveTab(TAB_ORDER[currentTabIndex + 1])}
+                    >
+                      Next <ChevronRight className="ml-2 h-4 w-4" />
+                    </Button>
+                  </div>
                 )}
               </div>
             </form>
