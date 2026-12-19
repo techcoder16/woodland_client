@@ -145,7 +145,7 @@ const PropertyInfo = ({ register, watch, clearErrors, setValue, errors, type, pr
         <hr />
 
         <SelectField
-          label="For"
+          label="Type"
           name="for"
           watch={watch}
           setValue={setValue}

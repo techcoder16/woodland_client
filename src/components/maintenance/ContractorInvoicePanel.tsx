@@ -252,30 +252,6 @@ function useInvoicePanel({ job, canManage, onChanged }: ContractorInvoicePanelPr
             </Button>
           )}
         </div>
-        <div className="space-y-2 border-t pt-4">
-          <div className="font-semibold">Woodland markup<InfoHint text="Markup on the whole job, on top of the invoice rows. Percentage (e.g. 5% on £60 = £63) or a flat charge in pounds." /></div>
-          <div className="flex flex-wrap items-end gap-3">
-            <div className="inline-flex rounded-md border p-0.5">
-              <Button type="button" size="sm" disabled={disabled} variant={markupType === "percent" ? "default" : "ghost"} onClick={() => setMarkupType("percent")}>Percentage %</Button>
-              <Button type="button" size="sm" disabled={disabled} variant={markupType === "amount" ? "default" : "ghost"} onClick={() => setMarkupType("amount")}>Flat charge £</Button>
-            </div>
-            <Input
-              type="number"
-              step="0.01"
-              min="0"
-              className="max-w-[12rem]"
-              disabled={disabled}
-              placeholder={markupType === "percent" ? "e.g. 5 (%)" : "e.g. 15.00 (£)"}
-              value={markupValue}
-              onChange={(e) => setMarkupValue(e.target.value)}
-            />
-            {!disabled && (
-              <Button type="button" disabled={saving || !isDirty} onClick={() => void saveMarkup()}>
-                {saving ? "Saving…" : "Save"}
-              </Button>
-            )}
-          </div>
-        </div>
       </Card>
     ),
     invoices: (

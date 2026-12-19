@@ -15,6 +15,7 @@ import { patch } from "@/helper/api";
 import { Switch } from "@/components/ui/switch";
 import { isCountryUnlocked, setCountryUnlocked } from "@/lib/countrySetting";
 import MaintenanceSettingsCard from "@/components/settings/MaintenanceSettingsCard";
+import TwoFactorSettingsCard from "@/components/settings/TwoFactorSettingsCard";
 
 // Converts between the "H S% L%" strings the CSS custom properties use and
 // the hex format a native <input type="color"> swatch needs.
@@ -275,6 +276,7 @@ const user = await DEFAULT_COOKIE_GETTER("user");
                   </div>
                 </CardContent>
               </Card>
+              {isAdmin && <TwoFactorSettingsCard />}
             </div>
           </TabsContent>
 
