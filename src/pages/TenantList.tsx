@@ -46,7 +46,12 @@ const TenantList = ({ property }: any) => {
   const [tenantEditSet, setTenantEdit] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState("all");
-  const { sort, toggle: toggleSort } = useSort();
+  const { sort, toggle: baseToggleSort } = useSort();
+  // Sorting goes back to page 1 in the same update, so only one request is made.
+  const toggleSort = (key: string) => {
+    setCurrentPage(1);
+    baseToggleSort(key);
+  };
 
   useEffect(() => {
     dispatch(fetchtenants({
@@ -60,7 +65,7 @@ const TenantList = ({ property }: any) => {
   // Any filter or sort change starts again from page 1.
   useEffect(() => {
     setCurrentPage(1);
-  }, [debouncedSearchTerm, statusFilter, sort]);
+  }, [debouncedSearchTerm, statusFilter]);
   // Memoized handler for pagination change
   const handlePageChange = useCallback(
     (page: number) => {

@@ -35,7 +35,12 @@ const ContractorList = () => {
   const [specialty, setSpecialty] = useState("");
   const debouncedSearch = useDebouncedValue(searchTerm, 300);
   const debouncedSpecialty = useDebouncedValue(specialty, 300);
-  const { sort, toggle: toggleSort } = useSort();
+  const { sort, toggle: baseToggleSort } = useSort();
+  // Sorting goes back to page 1 in the same update, so only one request is made.
+  const toggleSort = (key: string) => {
+    setCurrentPage(1);
+    baseToggleSort(key);
+  };
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -45,7 +50,7 @@ const ContractorList = () => {
   // Any filter or sort change starts again from page 1.
   useEffect(() => {
     setCurrentPage(1);
-  }, [debouncedSearch, debouncedSpecialty, sort]);
+  }, [debouncedSearch, debouncedSpecialty]);
 
   const handleDeleteContractor = useCallback(async (id: string) => {
     try {

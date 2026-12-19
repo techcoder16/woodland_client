@@ -55,7 +55,12 @@ const VendorList = () => {
   const [town, setTown] = useState("");
   const debouncedTown = useDebouncedValue(town, 300);
   const [hasProperty, setHasProperty] = useState("all");
-  const { sort, toggle: toggleSort } = useSort();
+  const { sort, toggle: baseToggleSort } = useSort();
+  // Sorting goes back to page 1 in the same update, so only one request is made.
+  const toggleSort = (key: string) => {
+    setCurrentPage(1);
+    baseToggleSort(key);
+  };
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -71,7 +76,7 @@ const VendorList = () => {
   // Any filter or sort change starts again from page 1.
   useEffect(() => {
     setCurrentPage(1);
-  }, [debouncedSearchTerm, debouncedTown, hasProperty, sort]);
+  }, [debouncedSearchTerm, debouncedTown, hasProperty]);
 
   const handleDeleteVendor = useCallback(async (id: string) => {
     try {

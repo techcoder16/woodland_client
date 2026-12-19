@@ -53,7 +53,12 @@ const PropertyList = () => {
   const [category, setCategory] = useState("");
   const debouncedPostCode = useDebouncedValue(postCode, 300);
   const debouncedCategory = useDebouncedValue(category, 300);
-  const { sort, toggle: toggleSort } = useSort();
+  const { sort, toggle: baseToggleSort } = useSort();
+  // Sorting goes back to page 1 in the same update, so only one request is made.
+  const toggleSort = (key: string) => {
+    setCurrentPage(1);
+    baseToggleSort(key);
+  };
   const { columns, visible, toggle: toggleColumn, reset: resetColumns } = usePropertyColumns();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -82,7 +87,7 @@ const PropertyList = () => {
   // Any filter or sort change starts again from page 1.
   useEffect(() => {
     setCurrentPage(1);
-  }, [debouncedSearchTerm, statusFilter, debouncedPostCode, debouncedCategory, sort]);
+  }, [debouncedSearchTerm, statusFilter, debouncedPostCode, debouncedCategory]);
 
   const handleArchive = async (property: any, archived: boolean) => {
     const { error } = await patch(`properties/${property.id}/archive`, { archived });
