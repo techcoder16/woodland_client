@@ -84,6 +84,16 @@ const MaintenanceJobs = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch, filter, page]);
 
+  // Pick up landlord replies (the red bar) without a manual reload: refresh
+  // every 30 seconds while this tab is on screen.
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible") dispatch(fetchJobTypes({ page, limit: 50, assigned: true, visitDate }));
+    }, 30_000);
+    return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dispatch, filter, page]);
+
   const runRowAction = async (job: JobType, action: () => Promise<unknown>, successMessage: string) => {
     if (!job.id) return;
     setBusyId(job.id);
