@@ -59,7 +59,7 @@ const Message = ({ item }: { item: LandlordCommunication }) => {
       </header>
 
       <div className="mt-3 space-y-2 sm:pl-12">
-        <p className={cn("whitespace-pre-wrap break-words text-sm leading-relaxed", !text && "text-muted-foreground")}>
+        <p className={cn("whitespace-pre-wrap break-words text-sm leading-relaxed", incoming ? "font-semibold text-foreground" : "text-muted-foreground", !text && "font-normal text-muted-foreground")}>
           {text || "Job details sent, with no message."}
         </p>
         {details.length > 0 && (
@@ -114,7 +114,7 @@ const JobLandlordEmails = ({ jobId, reloadKey, canManage = false, onSent }: { jo
     void checkReplies(true);
     const timer = setInterval(() => {
       void checkReplies(true);
-    }, 60000);
+    }, 10000);
     return () => clearInterval(timer);
   }, [checkReplies]);
 

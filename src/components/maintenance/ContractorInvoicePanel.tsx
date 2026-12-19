@@ -319,7 +319,7 @@ export default function ContractorInvoicePanel(props: ContractorInvoicePanelProp
   return (
     <div className="space-y-4">
       {parts.settings}
-      <JobPaymentsPanel job={props.job} canManage={props.canManage && props.job.status !== "COMPLETED" && props.job.status !== "CANCELLED"} onChanged={props.onChanged} />
+      <JobPaymentsPanel job={props.job} canManage={props.canManage && props.job.status !== "CANCELLED"} onChanged={props.onChanged} />
       {parts.total}
       {parts.invoices}
     </div>
