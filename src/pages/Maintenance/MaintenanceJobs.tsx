@@ -1,6 +1,7 @@
 ﻿// Assigned contractor jobs, filtered by visit day. Staff use this to check
 // tomorrow's visits, message contractors, and close jobs off.
 import { contractorLabel, jobStatusLabel } from "@/utils/contractorLabel";
+import { SortableTh, sortRows, useSort } from "@/components/SortableTh";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -108,7 +109,10 @@ const MaintenanceJobs = () => {
     }
   };
 
-  const sorted = [...jobTypes].sort((a, b) => visitSortKey(a) - visitSortKey(b));
+  const { sort, toggle } = useSort();
+  const sorted = sort.sortBy
+    ? sortRows(jobTypes, sort, (j, k) => ({ visit: visitSortKey(j) === Number.POSITIVE_INFINITY ? null : visitSortKey(j), created: j.createdAt, property: formatJobAddress(j.property), job: j.description, priority: j.priority, contractor: j.contractorRef?.name, due: jobDueValue(j), status: j.status })[k])
+    : [...jobTypes].sort((a, b) => visitSortKey(a) - visitSortKey(b));
 
   return (
     <DashboardLayout>
@@ -133,14 +137,14 @@ const MaintenanceJobs = () => {
               <table className="min-w-full border-collapse table-auto">
                 <thead className="bg-background">
                   <tr className="border-b border-border/70">
-                    <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Visit<InfoHint text="When the contractor is due at the property." /></th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Created<InfoHint text="Date the job was logged." /></th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Property<InfoHint text="Full property address." /></th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Job<InfoHint text="What needs doing." /></th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Priority</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Contractor</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Due<InfoHint text="Deadline for the work. Red once overdue." /></th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Status</th>
+                    <SortableTh sortKey="visit" sort={sort} onSort={toggle} className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Visit<InfoHint text="When the contractor is due at the property." /></SortableTh>
+                    <SortableTh sortKey="created" sort={sort} onSort={toggle} className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Created<InfoHint text="Date the job was logged." /></SortableTh>
+                    <SortableTh sortKey="property" sort={sort} onSort={toggle} className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Property<InfoHint text="Full property address." /></SortableTh>
+                    <SortableTh sortKey="job" sort={sort} onSort={toggle} className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Job<InfoHint text="What needs doing." /></SortableTh>
+                    <SortableTh sortKey="priority" sort={sort} onSort={toggle} className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Priority</SortableTh>
+                    <SortableTh sortKey="contractor" sort={sort} onSort={toggle} className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Contractor</SortableTh>
+                    <SortableTh sortKey="due" sort={sort} onSort={toggle} className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Due<InfoHint text="Deadline for the work. Red once overdue." /></SortableTh>
+                    <SortableTh sortKey="status" sort={sort} onSort={toggle} className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Status</SortableTh>
                     <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Actions</th>
                   </tr>
                 </thead>

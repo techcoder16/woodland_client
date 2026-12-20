@@ -1,5 +1,6 @@
 // Licences: every property's licence certificates (Council, Selective, Additional, HMO, Exemption).
 import { useEffect, useMemo, useState } from "react";
+import { SortableTh, sortRows, useSort } from "@/components/SortableTh";
 import { useNavigate } from "react-router-dom";
 import { Download, Eye, FileBadge, Search } from "lucide-react";
 import { toast } from "sonner";
@@ -41,6 +42,7 @@ export default function ComplianceLicences() {
   const [error, setError] = useState("");
   const [type, setType] = useState("");
   const [search, setSearch] = useState("");
+  const { sort, toggle } = useSort({ sortBy: "expiry", sortOrder: "asc" });
 
   const load = () => {
     get<Row[]>("property-records/licences").then(({ data: result, error: err }) => {
@@ -60,6 +62,7 @@ export default function ComplianceLicences() {
       return typeOk && termOk;
     });
   }, [data, type, search]);
+  const sortedRows = useMemo(() => sortRows(rows, sort, (r, k) => ({ property: r.property?.addressLine1, licence: r.licenceType && LICENCE_LABELS[r.licenceType], council: r.borough || r.property?.councilName, start: r.startDate, expiry: r.expiryDate, status: r.expiryDate })[k]), [rows, sort]);
 
   return (
     <DashboardLayout>
@@ -91,18 +94,18 @@ export default function ComplianceLicences() {
             <table className="w-full text-[15px]">
               <thead className="bg-muted/40 text-left text-sm text-muted-foreground">
                 <tr>
-                  <th className="px-5 py-3 font-medium">Property</th>
-                  <th className="px-5 py-3 font-medium">Licence</th>
-                  <th className="px-5 py-3 font-medium">Council / Borough</th>
-                  <th className="px-5 py-3 font-medium">Start</th>
-                  <th className="px-5 py-3 font-medium">Expiry</th>
-                  <th className="px-5 py-3 font-medium">Status</th>
+                  <SortableTh sortKey="property" sort={sort} onSort={toggle} className="px-5 py-3 font-medium">Property</SortableTh>
+                  <SortableTh sortKey="licence" sort={sort} onSort={toggle} className="px-5 py-3 font-medium">Licence</SortableTh>
+                  <SortableTh sortKey="council" sort={sort} onSort={toggle} className="px-5 py-3 font-medium">Council / Borough</SortableTh>
+                  <SortableTh sortKey="start" sort={sort} onSort={toggle} className="px-5 py-3 font-medium">Start</SortableTh>
+                  <SortableTh sortKey="expiry" sort={sort} onSort={toggle} className="px-5 py-3 font-medium">Expiry</SortableTh>
+                  <SortableTh sortKey="status" sort={sort} onSort={toggle} className="px-5 py-3 font-medium">Status</SortableTh>
                   <th className="px-5 py-3 font-medium">File</th>
                   <th className="px-5 py-3 text-right font-medium">Action</th>
                 </tr>
               </thead>
               <tbody>
-                {rows.map((r) => {
+                {sortedRows.map((r) => {
                   const st = status(r.expiryDate);
                   return (
                     <tr key={r.id} className="border-t hover:bg-muted/30">

@@ -119,13 +119,15 @@ export interface FetchJobTypesArgs {
   visitDate?: string;
   priority?: string;
   sort?: string;
+  sortBy?: string;
+  sortOrder?: string;
   search?: string;
 }
 
 export const fetchJobTypes = createAsyncThunk(
   "jobType/fetchJobTypes",
   async (
-    { propertyId, page, limit, status, contractorId, assigned, visitDate, priority, sort, search }: FetchJobTypesArgs,
+    { propertyId, page, limit, status, contractorId, assigned, visitDate, priority, sort, sortBy, sortOrder, search }: FetchJobTypesArgs,
     { rejectWithValue }
   ) => {
     try {
@@ -140,6 +142,7 @@ export const fetchJobTypes = createAsyncThunk(
       if (visitDate) query.set("visitDate", visitDate);
       if (priority) query.set("priority", priority);
       if (sort) query.set("sort", sort);
+      if (sortBy) { query.set("sortBy", sortBy); if (sortOrder) query.set("sortOrder", sortOrder); }
       if (search) query.set("search", search);
       const data = await getApi("property-management/job-type", `?${query.toString()}`, headers);
       return data;
