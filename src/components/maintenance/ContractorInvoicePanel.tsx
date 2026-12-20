@@ -2,6 +2,7 @@
 // landlord invoices generated for one maintenance job. The costs themselves are
 // the invoice rows (JobPaymentsPanel). Shared by the job page (Invoices tab) and
 // the property's Contractor Invoices tab.
+import { confirmDialog } from "@/components/ConfirmHost";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -193,7 +194,7 @@ function useInvoicePanel({ job, canManage, onChanged }: ContractorInvoicePanelPr
   }, [invoicesLoaded, invoices.length, job.totalCharged, canManage, isDirty]);
 
   const removeInvoice = async (inv: LandlordInvoice) => {
-    if (!window.confirm(`Delete invoice ${inv.reference || ""}?`)) return;
+    if (!await confirmDialog(`Delete invoice ${inv.reference || ""}?`)) return;
     const { error } = await del(`property-management/job-type/${job.id}/landlord-invoices/${inv.id}`);
     if (error) return toast.error(error.message || "Failed to delete the invoice");
     toast.success("Invoice deleted");

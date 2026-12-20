@@ -1,4 +1,5 @@
 // src/pages/Manager/NotesStep.tsx
+import { confirmDialog } from "@/components/ConfirmHost";
 import { SortableHead, sortRows, useSort } from "@/components/SortableTh";
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -88,7 +89,8 @@ const NotesStep: React.FC<NotesStepProps> = ({ propertyId, property, mode = "edi
     setIsDialogOpen(true);
   };
 
-  const handleDelete = (localId: string) => {
+  const handleDelete = async (localId: string) => {
+    if (!(await confirmDialog("Delete this note?"))) return;
     onDraftsChange?.(drafts.filter((n) => n.localId !== localId));
   };
 

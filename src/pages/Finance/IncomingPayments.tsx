@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/components/ConfirmHost";
 import { useCallback, useEffect, useState } from "react";
 import { AutoHint } from "@/components/ui/hint";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -73,6 +74,7 @@ export default function IncomingPayments() {
   useEffect(() => setPage(1), [payerKind, search, from, to, sort]);
 
   const remove = async (payment: IncomingPayment) => {
+    if (!(await confirmDialog(`Delete payment ${payment.reference}? Its allocations will no longer count towards the occupancies.`))) return;
     const { error } = await del(`incoming-payments/${payment.id}`);
     if (error) {
       toast({ title: "Could not delete payment", description: error.message, variant: "destructive" });

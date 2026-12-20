@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/components/ConfirmHost";
 import { SortableTh, sortRows, useSort } from "@/components/SortableTh";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { openStoredFile, uploadFile } from "@/helper/fileUpload";
@@ -323,7 +324,7 @@ export default function LandlordPayments() {
   const paymentsOnSelectedDate = calendarSelectedDate ? paymentsByDateKey.get(calendarSelectedDate.toDateString()) || [] : [];
 
   const deleteAdjustmentLine = async (paymentId: string, adjustmentId: string) => {
-    if (!window.confirm("Delete this adjustment? Any deduction or job it took is released so it can be taken again on another payment.")) return;
+    if (!await confirmDialog("Delete this adjustment? Any deduction or job it took is released so it can be taken again on another payment.")) return;
     const { error } = await del(`transaction/${paymentId}/adjustments/${adjustmentId}`);
     if (error) { toast({ title: "Could not delete adjustment", description: error.message, variant: "destructive" }); return; }
     toast({ title: "Adjustment deleted" });
@@ -331,7 +332,7 @@ export default function LandlordPayments() {
   };
 
   const deletePayment = async (payment: Payment) => {
-    if (!window.confirm("Delete this payment? Deductions and jobs it took are released so they can be taken again.")) return;
+    if (!await confirmDialog("Delete this payment? Deductions and jobs it took are released so they can be taken again.")) return;
     const { error } = await del(`transaction/${payment.id}`);
     if (error) { toast({ title: "Could not delete payment", description: error.message, variant: "destructive" }); return; }
     toast({ title: "Payment deleted" });

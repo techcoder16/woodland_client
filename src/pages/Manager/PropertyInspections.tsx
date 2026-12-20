@@ -1,4 +1,5 @@
 // Property > Inspections: works like Licences — type, date and the uploaded report.
+import { confirmDialog } from "@/components/ConfirmHost";
 import { SortableTh, sortRows, useSort } from "@/components/SortableTh";
 import { useCallback, useEffect, useState } from "react";
 import { Download, Eye, Loader2, Plus, Trash2, Upload } from "lucide-react";
@@ -79,7 +80,7 @@ export default function PropertyInspections({ propertyId }: { propertyId: string
   };
 
   const remove = async (id: string) => {
-    if (!window.confirm("Delete this inspection?")) return;
+    if (!await confirmDialog("Delete this inspection?")) return;
     const { error } = await del(`property-records/inspections/${id}`);
     if (error) return toast.error(error.message || "Could not delete the inspection.");
     toast.success("Inspection deleted.");

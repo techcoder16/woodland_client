@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/components/ConfirmHost";
 import { useRef, useState } from "react";
 import { Edit, FileText, Loader2, Plus, Trash2, Upload, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -56,7 +57,8 @@ export default function GeneralDocumentsDraftStep({ drafts, onDraftsChange }: Ge
     setModalOpen(true);
   };
 
-  const remove = (localId: string) => {
+  const remove = async (localId: string) => {
+    if (!(await confirmDialog("Remove this document?"))) return;
     onDraftsChange(drafts.filter((d) => d.localId !== localId));
   };
 

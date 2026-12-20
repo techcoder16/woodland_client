@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/components/ConfirmHost";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -410,6 +411,7 @@ const TransactionPage: React.FC<{ propertyId: string; property?: any; prefillRen
   }, [totalPages]);
 
   const handleDelete = useCallback(async (id: any, propertyId: string) => {
+    if (!(await confirmDialog("Delete this transaction? This cannot be undone."))) return;
     try {
       await dispatch(deleteTransaction({ id, propertyId })).unwrap();
       toast.success("Transaction deleted!");

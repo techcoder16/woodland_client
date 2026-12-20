@@ -1,5 +1,6 @@
 ﻿// Assigned contractor jobs, filtered by visit day. Staff use this to check
 // tomorrow's visits, message contractors, and close jobs off.
+import { confirmDialog } from "@/components/ConfirmHost";
 import { contractorLabel, jobStatusLabel } from "@/utils/contractorLabel";
 import { SortableTh, useSort } from "@/components/SortableTh";
 import { useEffect, useState } from "react";
@@ -219,8 +220,8 @@ const MaintenanceJobs = () => {
                                     size="sm"
                                     variant="outline"
                                     disabled={busy}
-                                    onClick={() => {
-                                      if (window.confirm("Cancel this job?")) runRowAction(job, () => cancelJob(job), "Job cancelled");
+                                    onClick={async () => {
+                                      if (await confirmDialog("Cancel this job?")) void runRowAction(job, () => cancelJob(job), "Job cancelled");
                                     }}
                                   >
                                     <XCircle className="h-4 w-4 mr-1" /> Cancel job

@@ -1,5 +1,6 @@
 // Photos and PDFs attached to a job: pick or drag several files at once, view
 // them, and remove any of them. Changes are saved straight away.
+import { confirmDialog } from "@/components/ConfirmHost";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { Trash2, UploadCloud } from "lucide-react";
@@ -41,6 +42,7 @@ export default function JobMediaPanel({ job, canManage }: { job: JobType; canMan
   };
 
   const remove = async (fileId: string) => {
+    if (!(await confirmDialog("Remove this file from the job?"))) return;
     setBusy(true);
     try {
       await save(ids.filter((id) => id !== fileId));

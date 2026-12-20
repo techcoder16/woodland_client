@@ -2,6 +2,7 @@
 // contractor's bill — added line by line, with or without a contractor. The
 // lines add up to the job's "other cost"; with the contractor cost and markup
 // that gives what the landlord is charged.
+import { confirmDialog } from "@/components/ConfirmHost";
 import { SortableTh, sortRows, useSort } from "@/components/SortableTh";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -104,6 +105,7 @@ export default function JobPaymentsPanel({ job, canManage, onChanged }: Props) {
   };
 
   const remove = async (p: JobPayment) => {
+    if (!(await confirmDialog("Remove this cost line from the job?"))) return;
     setBusy(true);
     const { error } = await del(`property-management/job-type/${job.id}/payments/${p.id}`);
     setBusy(false);

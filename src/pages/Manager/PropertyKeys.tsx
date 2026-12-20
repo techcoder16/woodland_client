@@ -1,5 +1,6 @@
 // Property > Keys: each key's number and the office it's kept at, with an
 // activity log underneath (who took it, when it was collected and returned).
+import { confirmDialog } from "@/components/ConfirmHost";
 import { SortableTh, sortRows, useSort } from "@/components/SortableTh";
 import { useCallback, useEffect, useState } from "react";
 import { KeyRound, Pencil, Plus, Trash2 } from "lucide-react";
@@ -68,7 +69,7 @@ export default function PropertyKeys({ propertyId }: { propertyId: string }) {
   };
 
   const removeKey = async (key: PropertyKey) => {
-    if (!window.confirm(`Delete key ${key.keyNumber} and its activity log?`)) return;
+    if (!await confirmDialog(`Delete key ${key.keyNumber} and its activity log?`)) return;
     const { error } = await del(`property-records/keys/${key.id}`);
     if (error) return toast.error(error.message || "Could not delete the key");
     toast.success("Key deleted");
@@ -100,7 +101,7 @@ export default function PropertyKeys({ propertyId }: { propertyId: string }) {
   };
 
   const removeActivity = async (a: Activity) => {
-    if (!window.confirm("Delete this activity?")) return;
+    if (!await confirmDialog("Delete this activity?")) return;
     const { error } = await del(`property-records/key-activities/${a.id}`);
     if (error) return toast.error(error.message || "Could not delete the activity");
     load();

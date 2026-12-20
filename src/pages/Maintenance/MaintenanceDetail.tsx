@@ -126,6 +126,11 @@ const MaintenanceDetail = () => {
 
   const [searchParams] = useSearchParams();
   const [isEditing, setIsEditing] = useState(searchParams.get("edit") === "1");
+  // Settings > Maintenance: whether staff may still edit a completed job (on unless a Super User turns it off).
+  const [completedEditable, setCompletedEditable] = useState(true);
+  useEffect(() => {
+    get<{ enabled: boolean }>("property-management/completed-jobs-setting").then(({ data }) => setCompletedEditable(data ? data.enabled : true));
+  }, []);
   const [history, setHistory] = useState<HistoryEntry[] | null>(null);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [notes, setNotes] = useState<JobNote[] | null>(null);
@@ -203,11 +208,11 @@ const MaintenanceDetail = () => {
   const isOverdue = !!job && isJobOverdue(job);
   // ?edit=1 (from the property's Maintenance tab) never opens the form on a closed job.
   useEffect(() => {
-    if (job && (job.status === "COMPLETED" || job.status === "CANCELLED")) setIsEditing(false);
-  }, [job?.status]);
+    if (job && (job.status === "CANCELLED" || (job.status === "COMPLETED" && !completedEditable))) setIsEditing(false);
+  }, [job?.status, completedEditable]);
   // COMPLETED/CANCELLED are terminal — mirrors the backend's hard lock in
   // updateJobType, which now rejects any edit to a closed job outright.
-  const isJobClosed = job?.status === "COMPLETED" || job?.status === "CANCELLED";
+  const isJobClosed = job?.status === "CANCELLED" || (job?.status === "COMPLETED" && !completedEditable);
 
   const landlord = job?.property?.vendor;
   const landlordName = landlord ? [landlord.firstName, landlord.lastName].filter(Boolean).join(" ") || "Landlord" : "";

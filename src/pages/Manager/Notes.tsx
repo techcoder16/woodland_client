@@ -1,4 +1,5 @@
 // src/pages/Manager/Notes.tsx
+import { confirmDialog } from "@/components/ConfirmHost";
 import { SortableHead, sortRows, useSort } from "@/components/SortableTh";
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
@@ -301,7 +302,7 @@ const Notes = ({ propertyId, property, view = "notes" }: NotesProps) => {
   // Delete handlers
   const handleDeleteJobType = async (jobType: JobType) => {
     if (!jobType.id) return;
-    if (!window.confirm(`Delete this ${jobType.jobType || "maintenance"} job? This cannot be undone.`)) return;
+    if (!await confirmDialog(`Delete this ${jobType.jobType || "maintenance"} job? This cannot be undone.`)) return;
     try {
       await dispatch(deleteJobType({ id: jobType.id, propertyId })).unwrap();
       toast.success("Maintenance job deleted");
@@ -311,6 +312,7 @@ const Notes = ({ propertyId, property, view = "notes" }: NotesProps) => {
   };
 
   const handleDeleteNote = async (note: Note) => {
+    if (!(await confirmDialog("Delete this note? This cannot be undone."))) return;
     if (note.id) {
       try {
         await dispatch(deleteNote({ id: note.id, propertyId }));

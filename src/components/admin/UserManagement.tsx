@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/components/ConfirmHost";
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -107,7 +108,7 @@ const UserManagement: React.FC = () => {
       return;
     }
 
-    if (window.confirm('Are you sure you want to delete this user?')) {
+    if (await confirmDialog('Are you sure you want to delete this user?')) {
       try {
         await userApi.deleteUser(userId);
         toast.success('User deleted successfully');

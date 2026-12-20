@@ -1,4 +1,5 @@
 ﻿import { useState, useEffect, useMemo } from "react";
+import { confirmDialog } from "@/components/ConfirmHost";
 import { SortableTh, useSort } from "@/components/SortableTh";
 import { contractorLabel, jobStatusLabel } from "@/utils/contractorLabel";
 import { useForm } from "react-hook-form";
@@ -305,7 +306,7 @@ const MaintenanceList = () => {
 
   const handleDelete = async (job: JobType) => {
     if (!job.id) return;
-    if (!window.confirm(`Delete this ${job.jobType || "maintenance"} job? This cannot be undone.`)) return;
+    if (!await confirmDialog(`Delete this ${job.jobType || "maintenance"} job? This cannot be undone.`)) return;
     try {
       await dispatch(deleteJobType({ id: job.id, propertyId: job.propertyId })).unwrap();
       toast.success("Maintenance job deleted successfully");

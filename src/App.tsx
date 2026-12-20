@@ -8,6 +8,7 @@ import { ThemeProvider } from "@/context/ThemeContext";
 import { FontProvider } from "@/context/FontContext";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "./components/ui/toaster";
+import { ConfirmHost } from "@/components/ConfirmHost";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { DEFAULT_COOKIE_GETTER } from "@/helper/Cookie";
@@ -104,6 +105,7 @@ function App() {
 
         <TooltipProvider>
           <Toaster />
+          <ConfirmHost />
           <BrowserRouter>
             <AuthProvider>
               <Sonner/>

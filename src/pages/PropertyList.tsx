@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/components/ConfirmHost";
 import React, { useState, useEffect } from "react";
 import { AutoHint } from "@/components/ui/hint";
 import { Button } from "@/components/ui/button";
@@ -103,6 +104,7 @@ const PropertyList = () => {
   };
 
   const handleDeleteProperty = async (id: string) => {
+    if (!(await confirmDialog("Delete this property? This cannot be undone."))) return;
     try {
       await dispatch(deleteProperty(id)).unwrap();
       toast({ title: "Success", description: "Property deleted successfully!" });
