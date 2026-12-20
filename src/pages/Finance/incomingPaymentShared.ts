@@ -59,8 +59,8 @@ export type OccupancyOption = {
 
 export const PAYER_TABS: { value: "" | PayerKind; label: string }[] = [
   { value: "", label: "All Payments" },
-  { value: "INDIVIDUAL", label: "Individual Payments" },
-  { value: "BULK", label: "Bulk Payments" },
+  { value: "INDIVIDUAL", label: "Private Payments" },
+  { value: "BULK", label: "Council / Company Payments" },
 ];
 
 export const RATE_SHORT: Record<string, string> = { NIGHTLY: "pn", WEEKLY: "pw", MONTHLY: "pcm" };

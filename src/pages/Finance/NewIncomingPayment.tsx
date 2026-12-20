@@ -2,7 +2,7 @@ import { SortableTh, sortRows, useSort } from "@/components/SortableTh";
 import { useEffect, useMemo, useState } from "react";
 import { AutoHint } from "@/components/ui/hint";
 import StoredImage from "@/components/StoredImage";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Building2, Check, CheckCircle2, Download, Layers, Loader2, Plus, Search, User } from "lucide-react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -24,8 +24,8 @@ const STEPS: Record<PayerKind, readonly string[]> = {
 };
 
 const TYPE_CARDS: { kind: PayerKind; title: string; description: string; icon: typeof User }[] = [
-  { kind: "INDIVIDUAL", title: "Individual Payment", description: "Payment for one occupancy — shows this month's rent due, received and outstanding", icon: User },
-  { kind: "BULK", title: "Bulk Payment", description: "One payment (e.g. from a company or council) allocated across several properties", icon: Layers },
+  { kind: "INDIVIDUAL", title: "Private Payment", description: "Payment for one private occupancy — shows this month's rent due, received and outstanding", icon: User },
+  { kind: "BULK", title: "Council Payment", description: "One payment from a council (or company) allocated across several occupancies", icon: Layers },
 ];
 
 const DEFAULT_METHODS = ["Bank Transfer", "Card", "Cash", "Cheque", "Standing Order", "Direct Debit"];
@@ -90,22 +90,29 @@ export default function NewIncomingPayment() {
   const [created, setCreated] = useState<IncomingPayment | null>(null);
   const [methods, setMethods] = useState<string[]>(DEFAULT_METHODS);
 
-  const [kind, setKind] = useState<PayerKind>("INDIVIDUAL");
+  const [urlParams] = useSearchParams();
+  const [kind, setKind] = useState<PayerKind>(urlParams.get("kind") === "BULK" ? "BULK" : "INDIVIDUAL");
   const isBulk = kind === "BULK";
   const steps = STEPS[kind];
-  const [period, setPeriod] = useState(currentPeriod());
+  const [period, setPeriod] = useState(/^\d{4}-\d{2}$/.test(urlParams.get("period") || "") ? (urlParams.get("period") as string) : currentPeriod());
   const [payment, setPayment] = useState<PaymentForm>(emptyPayment());
   const updatePayment = (key: keyof PaymentForm, value: string) => setPayment((p) => ({ ...p, [key]: value }));
 
   // Paying council (optional): limits the occupancies to that council's own,
   // names the payment after it and emails it the receipt.
   const [councils, setCouncils] = useState<CouncilOption[]>([]);
-  const [councilId, setCouncilId] = useState("");
+  const [councilId, setCouncilId] = useState(urlParams.get("councilId") || "");
   const council = councils.find((c) => c.id === councilId) || null;
   useEffect(() => {
     get<CouncilOption[]>("incoming-payments/councils").then(({ data }) => {
-      if (Array.isArray(data)) setCouncils(data);
+      if (Array.isArray(data)) {
+        setCouncils(data);
+        // Arriving from the Council payments list: name the payment after that council.
+        const linked = data.find((c) => c.id === urlParams.get("councilId"));
+        if (linked) setPayment((p) => (p.payerName ? p : { ...p, payerName: linked.name }));
+      }
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Individual
@@ -113,6 +120,14 @@ export default function NewIncomingPayment() {
   const [occupancy, setOccupancy] = useState<OccupancyOption | null>(null);
   const [photo, setPhoto] = useState<string | null>(null);
   const individual = useOccupancyOptions(!isBulk, period, occSearch, councilId);
+
+  // Arriving from the Private payments list: open straight on that occupancy.
+  const linkedOccupancyId = urlParams.get("occupancyId");
+  useEffect(() => {
+    if (!linkedOccupancyId || occupancy || isBulk) return;
+    const hit = individual.options.find((o) => o.id === linkedOccupancyId);
+    if (hit) setOccupancy(hit);
+  }, [linkedOccupancyId, individual.options, occupancy, isBulk]);
 
   // Bulk
   const [bulkSearch, setBulkSearch] = useState("");
