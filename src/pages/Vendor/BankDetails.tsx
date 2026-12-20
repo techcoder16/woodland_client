@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/components/ConfirmHost";
 import { Plus, Trash2 } from 'lucide-react';
 import InputField from '../../utils/InputField';
 import { Button } from '@/components/ui/button';
@@ -31,7 +32,7 @@ const BankDetails = ({ register, setValue, watch, errors, allowExtra = false }: 
               <div key={i} className="rounded-lg border p-4">
                 <div className="mb-3 flex items-center justify-between">
                   <span className="text-sm font-semibold">Bank account {i + 2}</span>
-                  <Button type="button" size="icon" variant="ghost" className="h-8 w-8 text-red-600" title="Remove" onClick={() => setExtras(extras.filter((_, j) => j !== i))}>
+                  <Button type="button" size="icon" variant="ghost" className="h-8 w-8 text-red-600" title="Remove" onClick={async () => { if (await confirmDialog("Remove this bank account?")) setExtras(extras.filter((_, j) => j !== i)); }}>
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>

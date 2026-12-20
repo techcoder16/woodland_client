@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/components/ConfirmHost";
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -92,7 +93,7 @@ const PermissionManagement: React.FC = () => {
   };
 
   const handleDeletePermission = async (permissionId: string) => {
-    if (window.confirm('Are you sure you want to delete this permission?')) {
+    if (await confirmDialog('Are you sure you want to delete this permission?')) {
       try {
         await permissionApi.deletePermission(permissionId);
         toast.success('Permission deleted successfully');

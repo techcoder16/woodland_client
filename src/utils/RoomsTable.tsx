@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/components/ConfirmHost";
 import React from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -125,7 +126,7 @@ const RoomsTable: React.FC<RoomsTableProps> = ({ rooms, onChange }) => {
                     type="button"
                     variant="ghost"
                     size="icon"
-                    onClick={() => removeRoom(index)}
+                    onClick={async () => { if (await confirmDialog("Remove this room?")) removeRoom(index); }}
                   >
                     <Trash2 className="h-4 w-4 text-destructive" />
                   </Button>

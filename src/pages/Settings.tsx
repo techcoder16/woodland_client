@@ -15,6 +15,7 @@ import { patch } from "@/helper/api";
 import { Switch } from "@/components/ui/switch";
 import { isCountryUnlocked, setCountryUnlocked } from "@/lib/countrySetting";
 import MaintenanceSettingsCard from "@/components/settings/MaintenanceSettingsCard";
+import CompletedJobsSettingCard from "@/components/settings/CompletedJobsSettingCard";
 import TwoFactorSettingsCard from "@/components/settings/TwoFactorSettingsCard";
 
 // Converts between the "H S% L%" strings the CSS custom properties use and
@@ -309,6 +310,7 @@ const user = await DEFAULT_COOKIE_GETTER("user");
           {isAdmin && (
             <TabsContent value="maintenance">
               <MaintenanceSettingsCard />
+              <CompletedJobsSettingCard />
             </TabsContent>
           )}
 

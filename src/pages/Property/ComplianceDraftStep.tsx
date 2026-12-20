@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/components/ConfirmHost";
 import { useRef, useState } from "react";
 import { AlertTriangle, Edit, FileText, Loader2, Plus, Trash2, Upload, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -84,7 +85,8 @@ export default function ComplianceDraftStep({ drafts, onDraftsChange }: Complian
     setModalOpen(true);
   };
 
-  const remove = (localId: string) => {
+  const remove = async (localId: string) => {
+    if (!(await confirmDialog("Remove this document?"))) return;
     onDraftsChange(drafts.filter((d) => d.localId !== localId));
   };
 

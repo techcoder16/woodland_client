@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/components/ConfirmHost";
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { AutoHint } from "@/components/ui/hint";
 import { useAppDispatch, useAppSelector } from "@/redux/reduxHooks";
@@ -79,7 +80,7 @@ const TenantList = ({ property }: any) => {
   // Memoized handler for deleting a tenant
   const handleDeleteTenant = useCallback(
     async (id: string) => {
-      if (!window.confirm("Delete this occupier? This can't be undone from the app.")) return;
+      if (!await confirmDialog("Delete this occupier? This can't be undone from the app.")) return;
       try {
         // The server refuses if the occupier still has a live occupancy or
         // property link, and the toast below shows its reason.

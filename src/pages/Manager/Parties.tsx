@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/components/ConfirmHost";
 import { SortableTh, sortRows, useSort } from "@/components/SortableTh";
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { AutoHint } from "@/components/ui/hint";
@@ -167,6 +168,7 @@ const Parties = ({ property }: any) => {
 
   const handleDeleteTenant = useCallback(
     async (id: string) => {
+      if (!(await confirmDialog("Delete this tenant? This cannot be undone."))) return;
       try {
         await dispatch(deleteTenant(id)).unwrap();
         toast.success("Tenant deleted successfully!");

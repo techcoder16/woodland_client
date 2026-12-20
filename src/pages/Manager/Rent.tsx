@@ -1,4 +1,5 @@
 // src/components/Rent.tsx
+import { confirmDialog } from "@/components/ConfirmHost";
 import { SortableHead, sortRows, useSort } from "@/components/SortableTh";
 import React, { useEffect, useState } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
@@ -490,7 +491,7 @@ const Rent: React.FC<RentComponentProps> = ({ propertyId, property }) => {
                               type="button"
                               variant="destructive"
                               size="sm"
-                              onClick={() => remove(index)}
+                              onClick={async () => { if (await confirmDialog("Remove this rent line?")) remove(index); }}
                             >
                               <Trash className="h-4 w-4" />
                             </Button>

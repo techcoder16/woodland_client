@@ -1,6 +1,7 @@
 // A landlord's bank accounts: list, add, edit, remove and choose the default.
 // The default is offered first on landlord payments; a property remembers the
 // account its last payment went to.
+import { confirmDialog } from "@/components/ConfirmHost";
 import { SortableTh, sortRows, useSort } from "@/components/SortableTh";
 import { useCallback, useEffect, useState } from "react";
 import { Pencil, Plus, Star, Trash2 } from "lucide-react";
@@ -89,7 +90,7 @@ export default function VendorBankAccounts({ vendorId, editable = true }: { vend
   };
 
   const remove = async (account: VendorBankAccount) => {
-    if (!window.confirm(`Remove ${bankAccountLabel(account)}?`)) return;
+    if (!await confirmDialog(`Remove ${bankAccountLabel(account)}?`)) return;
     const { error } = await del(`vendor/${vendorId}/bank-accounts/${account.id}`);
     if (error) return toast.error(error.message || "Could not remove the bank account");
     toast.success("Bank account removed");

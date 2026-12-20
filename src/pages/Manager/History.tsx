@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/components/ConfirmHost";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -159,6 +160,7 @@ const History = ({ propertyId, property }: HistoryProps) => {
   };
 
   const handleDeleteEntry = async (index: number) => {
+    if (!(await confirmDialog("Delete this history entry?"))) return;
     const entry = localEntries[index];
     // Remove immediately from local state (optimistic)
     setLocalEntries((prev) => prev.filter((_, i) => i !== index));

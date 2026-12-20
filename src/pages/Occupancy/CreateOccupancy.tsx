@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/components/ConfirmHost";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AutoHint } from "@/components/ui/hint";
 import { uploadFiles } from "@/helper/fileUpload";
@@ -877,7 +878,7 @@ export default function CreateOccupancy() {
                                     <DropdownMenuContent align="end">
                                       <DropdownMenuItem
                                         className="text-destructive"
-                                        onClick={() => set("additionalOccupiers", form.additionalOccupiers.filter((_, j) => j !== i))}
+                                        onClick={async () => { if (await confirmDialog("Remove this occupier?")) set("additionalOccupiers", form.additionalOccupiers.filter((_, j) => j !== i)); }}
                                       >
                                         <Trash2 className="mr-2 h-4 w-4" /> Remove
                                       </DropdownMenuItem>

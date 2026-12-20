@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/components/ConfirmHost";
 import { SortableTh, sortRows, useSort } from "@/components/SortableTh";
 import { Fragment, useEffect, useState } from "react";
 import { ChevronDown, ChevronRight, Download, Plus, Trash2 } from "lucide-react";
@@ -152,8 +153,8 @@ export default function DeductionsSection({ propertyId }: { propertyId: string }
     if (ok) setRecording(null);
   };
 
-  const deleteRecord = (recordId: string) => run(() => del(`transaction/deductions/records/${recordId}`), "Recovery removed");
-  const deleteDeduction = (id: string) => run(() => del(`transaction/deductions/${id}`), "Deduction deleted");
+  const deleteRecord = async (recordId: string) => (await confirmDialog("Remove this recovery?")) && run(() => del(`transaction/deductions/records/${recordId}`), "Recovery removed");
+  const deleteDeduction = async (id: string) => (await confirmDialog("Delete this deduction and its recoveries?")) && run(() => del(`transaction/deductions/${id}`), "Deduction deleted");
 
   // Paid once nothing is outstanding; part paid once anything is recovered.
   const paidStatus = (d: Deduction) => (d.outstanding <= 0.005 ? "Paid" : d.recovered > 0 ? "Part paid" : "Not paid");

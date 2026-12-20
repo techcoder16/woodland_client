@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/components/ConfirmHost";
 import { useCallback, useEffect, useState } from "react";
 import { openStoredFile } from "@/helper/fileUpload";
 import { useFileUrls } from "@/hooks/useFileUrls";
@@ -114,7 +115,7 @@ export default function OccupancyDetail() {
   };
 
   const remove = async () => {
-    if (!window.confirm(`Delete occupancy ${o.reference}? This can't be undone from the app.`)) return;
+    if (!await confirmDialog(`Delete occupancy ${o.reference}? This can't be undone from the app.`)) return;
     const { error } = await del(`occupancy/${o.id}`);
     if (error) return toast.error(error.message);
     toast.success("Occupancy deleted");

@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/components/ConfirmHost";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { bankAccountLabel, fetchVendorBankAccounts, type VendorBankAccount } from "@/components/vendors/VendorBankAccounts";
 import { jobRef } from "@/utils/contractorLabel";
@@ -462,7 +463,8 @@ export default function NewLandlordPayment() {
     setAdjModalOpen(true);
   };
 
-  const deleteAdjustment = (id: string) => {
+  const deleteAdjustment = async (id: string) => {
+    if (!(await confirmDialog("Delete this adjustment?"))) return;
     setAdjustments((prev) => prev.filter((a) => a.id !== id));
   };
 
@@ -517,7 +519,8 @@ export default function NewLandlordPayment() {
     if (!files) return;
     setDocuments((prev) => [...prev, ...Array.from(files).map((file) => ({ name: file.name, file }))]);
   };
-  const removeDocument = (index: number) => {
+  const removeDocument = async (index: number) => {
+    if (!(await confirmDialog("Remove this document?"))) return;
     setDocuments((prev) => prev.filter((_, i) => i !== index));
   };
 

@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/components/ConfirmHost";
 import { useState, useEffect, useCallback } from "react";
 import { AutoHint } from "@/components/ui/hint";
 import StoredImage from "@/components/StoredImage";
@@ -53,6 +54,7 @@ const ContractorList = () => {
   }, [debouncedSearch, debouncedSpecialty]);
 
   const handleDeleteContractor = useCallback(async (id: string) => {
+    if (!(await confirmDialog("Delete this contractor? This cannot be undone."))) return;
     try {
       await dispatch(deleteContractor(id)).unwrap();
       toast.success("Contractor deleted successfully!");

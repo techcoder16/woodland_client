@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/components/ConfirmHost";
 import { SortableTh, sortRows, useSort } from "@/components/SortableTh";
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, Download, Flame, FileText, Loader2, Plus, ShieldCheck, Trash2, Upload, Wand2, Zap } from "lucide-react";
@@ -433,7 +434,7 @@ export function CertificatesSection({ propertyId }: { propertyId: string }) {
   };
 
   const remove = async (id: string) => {
-    if (!confirm("Delete this compliance document? This can be restored by support if needed.")) return;
+    if (!await confirmDialog("Delete this compliance document? This can be restored by support if needed.")) return;
     const { error } = await del(`property-management/compliance/${id}`);
     if (error) {
       toast.error(error.message || "Failed to delete document.");
@@ -646,7 +647,7 @@ export function LicencesSection({ propertyId, borough = "" }: { propertyId: stri
   };
 
   const remove = async (id: string) => {
-    if (!confirm("Delete this licence?")) return;
+    if (!await confirmDialog("Delete this licence?")) return;
     const { error } = await del(`property-management/compliance/${id}`);
     if (error) return toast.error(error.message || "Could not delete the licence.");
     toast.success("Licence deleted.");
@@ -831,7 +832,7 @@ export function GeneralDocumentsSection({ propertyId }: { propertyId: string }) 
   };
 
   const remove = async (id: string) => {
-    if (!confirm("Delete this document? This can be restored by support if needed.")) return;
+    if (!await confirmDialog("Delete this document? This can be restored by support if needed.")) return;
     const { error } = await del(`property-management/documents/${id}`);
     if (error) {
       toast.error(error.message || "Failed to delete document.");

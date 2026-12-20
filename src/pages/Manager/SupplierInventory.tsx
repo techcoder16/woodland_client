@@ -1,4 +1,5 @@
 // src/components/SupplierInventory.tsx
+import { confirmDialog } from "@/components/ConfirmHost";
 import { SortableHead, sortRows, useSort } from "@/components/SortableTh";
 import React, { useEffect, useState } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
@@ -326,7 +327,7 @@ const SupplierInventory: React.FC<SupplierInventoryProps> = ({ propertyId }) => 
                             )}
                           </TableCell>
                           <TableCell>
-                            <Button variant="destructive" onClick={() => remove(index)}>
+                            <Button variant="destructive" onClick={async () => { if (await confirmDialog("Remove this inventory item?")) remove(index); }}>
                               Delete
                             </Button>
                           </TableCell>

@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/components/ConfirmHost";
 import React, { useState, useEffect, useCallback } from "react";
 import { AutoHint } from "@/components/ui/hint";
 import { Button } from "@/components/ui/button";
@@ -79,6 +80,7 @@ const VendorList = () => {
   }, [debouncedSearchTerm, debouncedTown, hasProperty]);
 
   const handleDeleteVendor = useCallback(async (id: string) => {
+    if (!(await confirmDialog("Delete this landlord? This cannot be undone."))) return;
     try {
       await dispatch(deleteVendor(id)).unwrap();
 
