@@ -1,4 +1,5 @@
 // src/components/Rent.tsx
+import { SortableHead, sortRows, useSort } from "@/components/SortableTh";
 import React, { useEffect, useState } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { z } from "zod";
@@ -149,6 +150,7 @@ interface RentComponentProps {
 }
 
 const Rent: React.FC<RentComponentProps> = ({ propertyId, property }) => {
+  const { sort: sort, toggle: toggle } = useSort();
   const dispatch = useDispatch<any>();
   const { rents } = useAppSelector(state => state.rent);
   const { user } = useAuth();
@@ -462,15 +464,15 @@ const Rent: React.FC<RentComponentProps> = ({ propertyId, property }) => {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Description</TableHead>
-                        <TableHead>Rent / Bill</TableHead>
-                        <TableHead>Period / Duration</TableHead>
-                        <TableHead>Start - End</TableHead>
+                        <SortableHead sortKey="description" sort={sort} onSort={toggle}>Description</SortableHead>
+                        <SortableHead sortKey="rent" sort={sort} onSort={toggle}>Rent / Bill</SortableHead>
+                        <SortableHead sortKey="period" sort={sort} onSort={toggle}>Period / Duration</SortableHead>
+                        <SortableHead sortKey="dates" sort={sort} onSort={toggle}>Start - End</SortableHead>
                         <TableHead>Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {depositFields.map((field, index) => (
+                      {sortRows(depositFields.map((f, i) => ({ f, i })), sort, (x: any, k) => k==='description' ? x.f.description : k==='rent' ? Number(x.f.rent) || 0 : k==='period' ? x.f.per : k==='dates' ? x.f.startsOn : null).map(({ f: field, i: index }) => (
                         <TableRow key={field.id}>
                           <TableCell className="font-medium">{field.description}</TableCell>
                           <TableCell>

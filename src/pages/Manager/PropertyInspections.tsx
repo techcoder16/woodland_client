@@ -1,4 +1,5 @@
 // Property > Inspections: works like Licences — type, date and the uploaded report.
+import { SortableTh, sortRows, useSort } from "@/components/SortableTh";
 import { useCallback, useEffect, useState } from "react";
 import { Download, Eye, Loader2, Plus, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
@@ -35,6 +36,7 @@ type Inspection = {
 const EMPTY = { inspectionType: "", inspectionDate: "", notes: "" };
 
 export default function PropertyInspections({ propertyId }: { propertyId: string }) {
+  const { sort: sort, toggle: toggle } = useSort();
   const [rows, setRows] = useState<Inspection[] | null>(null);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(EMPTY);
@@ -103,16 +105,16 @@ export default function PropertyInspections({ propertyId }: { propertyId: string
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b text-left text-muted-foreground">
-                <th className="px-4 py-3 font-medium">Inspection type</th>
-                <th className="px-4 py-3 font-medium">Date</th>
-                <th className="px-4 py-3 font-medium">Report</th>
-                <th className="px-4 py-3 font-medium">Notes</th>
-                <th className="px-4 py-3 font-medium">Added by</th>
+                <SortableTh sortKey="type" sort={sort} onSort={toggle} className="px-4 py-3 font-medium">Inspection type</SortableTh>
+                <SortableTh sortKey="date" sort={sort} onSort={toggle} className="px-4 py-3 font-medium">Date</SortableTh>
+                <SortableTh sortKey="report" sort={sort} onSort={toggle} className="px-4 py-3 font-medium">Report</SortableTh>
+                <SortableTh sortKey="notes" sort={sort} onSort={toggle} className="px-4 py-3 font-medium">Notes</SortableTh>
+                <SortableTh sortKey="by" sort={sort} onSort={toggle} className="px-4 py-3 font-medium">Added by</SortableTh>
                 <th className="px-4 py-3" />
               </tr>
             </thead>
             <tbody>
-              {rows.map((r) => {
+              {sortRows(rows, sort, (r: any, k) => k==='type' ? (typeOf(r.inspectionType)?.label ?? r.inspectionType) : k==='date' ? r.inspectionDate : k==='report' ? r.fileName : k==='notes' ? r.notes : k==='by' ? r.createdByName : null).map((r) => {
                 const t = typeOf(r.inspectionType);
                 return (
                   <tr key={r.id} className="border-b last:border-0">

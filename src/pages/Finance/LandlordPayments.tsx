@@ -1,3 +1,4 @@
+import { SortableTh, sortRows, useSort } from "@/components/SortableTh";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { openStoredFile, uploadFile } from "@/helper/fileUpload";
 import { CalendarDays, CheckCircle2, ChevronRight, Download, FileSpreadsheet, FileText, Filter, Loader2, Mail, Paperclip, Pencil, Plus, RefreshCw, StickyNote, Trash2, Upload, WalletCards, X } from "lucide-react";
@@ -243,13 +244,31 @@ export default function LandlordPayments() {
     });
     return [...values.entries()];
   }, [properties]);
-  const visible = payments.filter((payment) => {
+  const visibleUnsorted = payments.filter((payment) => {
     const property = (propertyMap.get(payment.propertyId) ?? (payment as any).property) as any;
     const text = `${property?.addressLine1 || ""} ${property?.town || ""} ${payment.toLandlordPaidBy || ""} ${payment.toLandlordExpenditureDescription || ""} ${payment.reference || ""}`.toLowerCase();
     const paymentDate = payment.toLandlordDate ? new Date(payment.toLandlordDate).toISOString().slice(0, 10) : "";
     const matchesStatus = statusFilter === "all" || displayStatus(payment) === statusFilter;
     const matchesLandlord = landlordFilter === "all" || property?.vendorId === landlordFilter || property?.vendor?.id === landlordFilter;
     return text.includes(search.toLowerCase()) && matchesStatus && matchesLandlord && (!dateFilter || paymentDate === dateFilter) && inDueWindow(payment, dueWindow);
+  });
+  const { sort: paySort, toggle: togglePaySort } = useSort();
+  const visible = sortRows(visibleUnsorted, paySort, (p: any, k) => {
+    const property = (propertyMap.get(p.propertyId) ?? p.property) as any;
+    switch (k) {
+      case "Reference": return p.reference || p.tranid;
+      case "Landlord": return p.toLandlordPaidBy;
+      case "Property": return property?.addressLine1;
+      case "Type": return property?.category;
+      case "Period": return p.accountingPeriod || p.toLandlordDate;
+      case "Due date": return p.toLandlordDate;
+      case "Contractual": return Number(p.toLandlordRentReceived) || 0;
+      case "Adjustments": return Array.isArray(p.adjustments) && p.adjustments.length ? p.adjustments.reduce((t: number, a: any) => t + Number(a.amount || 0), 0) : -(Number(p.toLandlordLessBuildingExpenditure || 0) + Number(p.toLandlordLessVAT || 0) + Number(p.toLandlordLessManagementFees || 0));
+      case "Payable": return paymentAmount(p);
+      case "Docs": return p.documents?.length || 0;
+      case "Status": return displayStatus(p);
+      default: return null;
+    }
   });
 
   const byStatus = (key: DisplayStatus) => payments.filter((payment) => displayStatus(payment) === key);
@@ -659,7 +678,7 @@ export default function LandlordPayments() {
               <thead className="bg-muted/40 text-left text-xs text-muted-foreground">
                 <tr>
                   <th className="px-4 py-3 font-medium"><input type="checkbox" checked={visible.length > 0 && selectedIds.size === visible.length} onChange={toggleSelectAll} /></th>
-                  {["Reference", "Landlord", "Property", "Type", "Period", "Due date", "Contractual", "Adjustments", "Payable", "Docs", "Status", ""].map((heading) => <th key={heading} className="px-4 py-3 font-medium">{heading}{HEADING_HINTS[heading] && <InfoHint text={HEADING_HINTS[heading]} />}</th>)}
+                  {["Reference", "Landlord", "Property", "Type", "Period", "Due date", "Contractual", "Adjustments", "Payable", "Docs", "Status", ""].map((heading) => heading ? <SortableTh key={heading} sortKey={heading} sort={paySort} onSort={togglePaySort} className="px-4 py-3 font-medium">{heading}{HEADING_HINTS[heading] && <InfoHint text={HEADING_HINTS[heading]} />}</SortableTh> : <th key="actions" className="px-4 py-3" />)}
                 </tr>
               </thead>
               <tbody>

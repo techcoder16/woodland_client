@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { SortableHead, sortRows, useSort } from '@/components/SortableTh';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -125,6 +126,11 @@ const UserManagement: React.FC = () => {
     (user.last_name && user.last_name.toLowerCase().includes(searchTerm.toLowerCase())) ||
     (user.email && user.email.toLowerCase().includes(searchTerm.toLowerCase()))
   );
+  const { sort, toggle } = useSort();
+  const sortedUsers = sortRows(filteredUsers, sort, (u: any, k) =>
+    k === 'name' ? `${u.first_name ?? ''} ${u.last_name ?? ''}`.trim()
+    : k === 'created' ? (u.createdAt ? new Date(u.createdAt).getTime() : null)
+    : k === 'phone' ? u.phone_number : u[k]);
 
   if (!isAdmin) {
     return (
@@ -259,11 +265,11 @@ const UserManagement: React.FC = () => {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Phone</TableHead>
-                <TableHead>Role</TableHead>
-                <TableHead>Created</TableHead>
+                <SortableHead sortKey="name" sort={sort} onSort={toggle}>Name</SortableHead>
+                <SortableHead sortKey="email" sort={sort} onSort={toggle}>Email</SortableHead>
+                <SortableHead sortKey="phone" sort={sort} onSort={toggle}>Phone</SortableHead>
+                <SortableHead sortKey="role" sort={sort} onSort={toggle}>Role</SortableHead>
+                <SortableHead sortKey="created" sort={sort} onSort={toggle}>Created</SortableHead>
                 <TableHead>Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -273,7 +279,7 @@ const UserManagement: React.FC = () => {
                   <TableCell colSpan={6} className="text-center">Loading...</TableCell>
                 </TableRow>
               ) : filteredUsers.length > 0 ? (
-                filteredUsers.map((user) => (
+                sortedUsers.map((user) => (
                   <TableRow key={user.id}>
                     <TableCell>{user.first_name} {user.last_name}</TableCell>
                     <TableCell>{user.email}</TableCell>

@@ -1,4 +1,5 @@
 // src/pages/Manager/Notes.tsx
+import { SortableHead, sortRows, useSort } from "@/components/SortableTh";
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
@@ -91,6 +92,8 @@ interface NotesProps {
 }
 
 const Notes = ({ propertyId, property, view = "notes" }: NotesProps) => {
+  const { sort: sortJ, toggle: toggleJ } = useSort();
+  const { sort: sortN, toggle: toggleN } = useSort();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { user } = useAuth();
@@ -408,9 +411,9 @@ const Notes = ({ propertyId, property, view = "notes" }: NotesProps) => {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Employee</TableHead>
-                    <TableHead>Content</TableHead>
+                    <SortableHead sortKey="date" sort={sortN} onSort={toggleN}>Date</SortableHead>
+                    <SortableHead sortKey="employee" sort={sortN} onSort={toggleN}>Employee</SortableHead>
+                    <SortableHead sortKey="content" sort={sortN} onSort={toggleN}>Content</SortableHead>
                     <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -446,7 +449,7 @@ const Notes = ({ propertyId, property, view = "notes" }: NotesProps) => {
                       </TableCell>
                     </TableRow>
                   ) : (
-                    notes.map((note) => (
+                    sortRows(notes, sortN, (n: any, k) => k==='date' ? n.date : k==='employee' ? getEmployeeName(n.employeeId) : k==='content' ? stripHtml(n.content) : null).map((note) => (
                       <TableRow key={note.id}>
                         <TableCell>{note.date}</TableCell>
                         <TableCell>
@@ -663,12 +666,12 @@ const Notes = ({ propertyId, property, view = "notes" }: NotesProps) => {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Job Type</TableHead>
-                    <TableHead>Description</TableHead>
-                    <TableHead>Due Date</TableHead>
-                    <TableHead>Assigned To</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Date Completed</TableHead>
+                    <SortableHead sortKey="jobType" sort={sortJ} onSort={toggleJ}>Job Type</SortableHead>
+                    <SortableHead sortKey="description" sort={sortJ} onSort={toggleJ}>Description</SortableHead>
+                    <SortableHead sortKey="due" sort={sortJ} onSort={toggleJ}>Due Date</SortableHead>
+                    <SortableHead sortKey="assigned" sort={sortJ} onSort={toggleJ}>Assigned To</SortableHead>
+                    <SortableHead sortKey="status" sort={sortJ} onSort={toggleJ}>Status</SortableHead>
+                    <SortableHead sortKey="done" sort={sortJ} onSort={toggleJ}>Date Completed</SortableHead>
                     <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -686,7 +689,7 @@ const Notes = ({ propertyId, property, view = "notes" }: NotesProps) => {
                       </TableCell>
                     </TableRow>
                   ) : (
-                    jobTypes.map((jobType) => (
+                    sortRows(jobTypes, sortJ, (j: any, k) => k==='jobType' ? j.jobType : k==='description' ? stripHtml(j.description) : k==='due' ? j.dueDate : k==='assigned' ? (j.contractorRef ? j.contractorRef.name : j.employeeId ? getEmployeeName(j.employeeId) : null) : k==='status' ? j.status : k==='done' ? j.dateDone : null).map((jobType) => (
                       <TableRow key={jobType.id} className="cursor-pointer hover:bg-muted/40" onClick={() => navigate(`/maintenance/${jobType.id}`)}>
                         <TableCell className="font-medium text-primary">{jobType.jobType}</TableCell>
                         <TableCell className="max-w-xs truncate">{stripHtml(jobType.description)}</TableCell>

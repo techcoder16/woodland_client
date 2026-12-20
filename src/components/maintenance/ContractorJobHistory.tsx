@@ -1,4 +1,5 @@
 // Assigned and past jobs for one contractor, shown on the contractor page.
+import { SortableTh, sortRows, useSort } from "@/components/SortableTh";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
@@ -36,23 +37,24 @@ const byDueAsc = (a: JobType, b: JobType) => {
 const byDueDesc = (a: JobType, b: JobType) => byDueAsc(b, a);
 
 function JobTable({ jobs, empty }: { jobs: JobType[]; empty: string }) {
+  const { sort: sort, toggle: toggle } = useSort();
   if (jobs.length === 0) return <p className="text-sm text-muted-foreground py-4 text-center">{empty}</p>;
   return (
     <div className="overflow-x-auto">
       <table className="min-w-full border-collapse table-auto text-sm">
         <thead className="bg-background">
           <tr className="border-b border-border/70">
-            <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Created</th>
-            <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Job</th>
-            <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Property</th>
-            <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Visit</th>
-            <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Due</th>
-            <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Priority</th>
-            <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Status</th>
+            <SortableTh sortKey="created" sort={sort} onSort={toggle} className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Created</SortableTh>
+            <SortableTh sortKey="job" sort={sort} onSort={toggle} className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Job</SortableTh>
+            <SortableTh sortKey="property" sort={sort} onSort={toggle} className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Property</SortableTh>
+            <SortableTh sortKey="visit" sort={sort} onSort={toggle} className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Visit</SortableTh>
+            <SortableTh sortKey="due" sort={sort} onSort={toggle} className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Due</SortableTh>
+            <SortableTh sortKey="priority" sort={sort} onSort={toggle} className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Priority</SortableTh>
+            <SortableTh sortKey="status" sort={sort} onSort={toggle} className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Status</SortableTh>
           </tr>
         </thead>
         <tbody>
-          {jobs.map((job) => {
+          {sortRows(jobs, sort, (j: any, k) => k==='created' ? j.createdAt : k==='job' ? j.jobType : k==='property' ? formatJobAddress(j.property) : k==='visit' ? j.visitDate : k==='due' ? (j.dueAt ?? jobDueValue(j)) : k==='priority' ? j.priority : k==='status' ? j.status : null).map((job) => {
             const overdue = isJobOverdue(job);
             return (
               <tr key={job.id} className="border-b border-border/50 align-top hover:bg-muted/40">

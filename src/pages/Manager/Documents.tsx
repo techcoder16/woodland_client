@@ -1,3 +1,4 @@
+import { SortableTh, sortRows, useSort } from "@/components/SortableTh";
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, Download, Flame, FileText, Loader2, Plus, ShieldCheck, Trash2, Upload, Wand2, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -602,6 +603,7 @@ export function CertificatesSection({ propertyId }: { propertyId: string }) {
 
 /** Every property licence (Council / Selective / HMO) held for this property, with add and delete. */
 export function LicencesSection({ propertyId, borough = "" }: { propertyId: string; borough?: string }) {
+  const { sort: sort, toggle: toggle } = useSort();
   const [docs, setDocs] = useState<ComplianceDoc[]>([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
@@ -670,17 +672,17 @@ export function LicencesSection({ propertyId, borough = "" }: { propertyId: stri
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b text-left text-muted-foreground">
-                <th className="px-4 py-3 font-medium">Licence</th>
-                <th className="px-4 py-3 font-medium">Council / Borough</th>
-                <th className="px-4 py-3 font-medium">Start</th>
-                <th className="px-4 py-3 font-medium">Expiry</th>
-                <th className="px-4 py-3 font-medium">Status</th>
+                <SortableTh sortKey="licence" sort={sort} onSort={toggle} className="px-4 py-3 font-medium">Licence</SortableTh>
+                <SortableTh sortKey="borough" sort={sort} onSort={toggle} className="px-4 py-3 font-medium">Council / Borough</SortableTh>
+                <SortableTh sortKey="start" sort={sort} onSort={toggle} className="px-4 py-3 font-medium">Start</SortableTh>
+                <SortableTh sortKey="expiry" sort={sort} onSort={toggle} className="px-4 py-3 font-medium">Expiry</SortableTh>
+                <SortableTh sortKey="status" sort={sort} onSort={toggle} className="px-4 py-3 font-medium">Status</SortableTh>
                 <th className="px-4 py-3 font-medium">File</th>
                 <th className="px-4 py-3" />
               </tr>
             </thead>
             <tbody>
-              {docs.map((d) => {
+              {sortRows(docs, sort, (d: any, k) => k==='licence' ? ((d.licenceType && LICENCE_LABELS[d.licenceType]) || 'Licence') : k==='borough' ? d.borough : k==='start' ? d.startDate : k==='expiry' ? d.expiryDate : k==='status' ? shortStatus(d.expiryDate).label : null).map((d) => {
                 const st = shortStatus(d.expiryDate);
                 return (
                   <tr key={d.id} className="border-b last:border-0">

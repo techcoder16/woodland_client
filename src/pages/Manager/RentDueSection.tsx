@@ -1,3 +1,4 @@
+import { SortableTh, sortRows, useSort } from "@/components/SortableTh";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Download, Mail, Loader2 } from "lucide-react";
@@ -70,6 +71,8 @@ const dateLabel = (iso: string) => {
 };
 
 export default function RentDueSection({ propertyId }: { propertyId: string }) {
+  const { sort: sortB, toggle: toggleB } = useSort();
+  const { sort: sortA, toggle: toggleA } = useSort();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [schedule, setSchedule] = useState<RentSchedule | null>(null);
@@ -171,12 +174,12 @@ export default function RentDueSection({ propertyId }: { propertyId: string }) {
               <thead className="bg-muted/40 text-left text-xs text-muted-foreground">
                 <tr>
                   {["Period", "Due date", "Landlord", "Property", "Amount", "Rent paid (after deductions)", "Status", ""].map((h) => (
-                    <th key={h} className="px-4 py-3 font-medium">{h}</th>
+                    <SortableTh key={h} sortKey={h} sort={sortA} onSort={toggleA} className="px-4 py-3 font-medium">{h}</SortableTh>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {rows.map((row) => {
+                {sortRows(rows, sortA, (r: any, k) => k==='Period' ? r.label : k==='Due date' ? r.dueDate : k==='Landlord' ? landlord : k==='Property' ? address : k==='Amount' ? Number(r.amount) || 0 : k==='Rent paid (after deductions)' ? (r.transaction?.toLandlordNetPaid != null ? Number(r.transaction.toLandlordNetPaid) : null) : k==='Status' ? (STATUS[r.status] || STATUS.DUE).label : null).map((row) => {
                   const status = STATUS[row.status] || STATUS.DUE;
                   const tx = row.transaction;
                   return (
@@ -237,12 +240,12 @@ export default function RentDueSection({ propertyId }: { propertyId: string }) {
               <thead className="bg-muted/40 text-left text-xs text-muted-foreground">
                 <tr>
                   {["Reference", "Period", "Due date", "Payment date", "Rent", "Deductions", "Rent paid (after deductions)", "Status"].map((h) => (
-                    <th key={h} className="px-4 py-3 font-medium">{h}</th>
+                    <SortableTh key={h} sortKey={h} sort={sortB} onSort={toggleB} className="px-4 py-3 font-medium">{h}</SortableTh>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {transactions.map((t) => (
+                {sortRows(transactions, sortB, (t: any, k) => k==='Reference' ? t.reference : k==='Period' ? t.accountingPeriod : k==='Due date' ? t.expectedPaymentDate : k==='Payment date' ? (t.paidAt || t.toLandlordDate) : k==='Rent' ? Number(t.toLandlordRentReceived) || 0 : k==='Deductions' ? Number(deductionsOf(t)) || 0 : k==='Rent paid (after deductions)' ? Number(t.toLandlordNetPaid) || 0 : k==='Status' ? (TX_STATUS[t.status || ''] || t.status) : null).map((t) => (
                   <tr key={t.id} className="cursor-pointer border-t hover:bg-muted/30" onClick={() => openPayment(t.id)}>
                     <td className="px-4 py-3 font-mono text-xs text-primary">{t.reference || "-"}</td>
                     <td className="px-4 py-3">{periodText(t.accountingPeriod)}</td>

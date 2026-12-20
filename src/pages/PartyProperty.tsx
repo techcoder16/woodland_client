@@ -1,3 +1,4 @@
+import { SortableTh, sortRows, useSort } from "@/components/SortableTh";
 import { useEffect, useState } from "react";
 import { AutoHint } from "@/components/ui/hint";
 import StoredImage from "@/components/StoredImage";
@@ -61,6 +62,8 @@ const calculateArea = (length: RoomRow["length"], width: RoomRow["width"]) => {
 };
 
 const PropertyDetail = ({ kind, property }: { kind: PartyKind; property: Property }) => {
+  const { sort: sortR, toggle: toggleR } = useSort();
+  const { sort: sort, toggle: toggle } = useSort();
   const [rentHistory, setRentHistory] = useState<RentTransaction[] | null>(null);
   const [loadingRent, setLoadingRent] = useState(false);
 
@@ -162,14 +165,14 @@ const PropertyDetail = ({ kind, property }: { kind: PartyKind; property: Propert
               <table className="w-full border text-sm">
                 <thead>
                   <tr className="text-left border-b bg-muted/50">
-                    <th className="p-2">Room</th>
-                    <th className="p-2">Length (m)</th>
-                    <th className="p-2">Width (m)</th>
-                    <th className="p-2">Area (m²)</th>
+                    <SortableTh sortKey="room" sort={sortR} onSort={toggleR} className="p-2">Room</SortableTh>
+                    <SortableTh sortKey="length" sort={sortR} onSort={toggleR} className="p-2">Length (m)</SortableTh>
+                    <SortableTh sortKey="width" sort={sortR} onSort={toggleR} className="p-2">Width (m)</SortableTh>
+                    <SortableTh sortKey="area" sort={sortR} onSort={toggleR} className="p-2">Area (m²)</SortableTh>
                   </tr>
                 </thead>
                 <tbody>
-                  {rooms.map((room, i) => (
+                  {sortRows(rooms, sortR, (r: any, k) => k==='room' ? r.name : Number(r[k]) || 0).map((room, i) => (
                     <tr key={i} className="border-b">
                       <td className="p-2">{room.name}</td>
                       <td className="p-2">{room.length}</td>
@@ -203,14 +206,14 @@ const PropertyDetail = ({ kind, property }: { kind: PartyKind; property: Propert
                   <table className="w-full border text-sm">
                     <thead>
                       <tr className="text-left border-b bg-muted/50">
-                        <th className="p-2">Date<AutoHint for="Date" /></th>
-                        <th className="p-2">Rent received<AutoHint for="Rent received" /></th>
-                        <th className="p-2">Net paid</th>
-                        <th className="p-2">Mode</th>
+                        <SortableTh sortKey="date" sort={sort} onSort={toggle} className="p-2">Date<AutoHint for="Date" /></SortableTh>
+                        <SortableTh sortKey="rent" sort={sort} onSort={toggle} className="p-2">Rent received<AutoHint for="Rent received" /></SortableTh>
+                        <SortableTh sortKey="net" sort={sort} onSort={toggle} className="p-2">Net paid</SortableTh>
+                        <SortableTh sortKey="mode" sort={sort} onSort={toggle} className="p-2">Mode</SortableTh>
                       </tr>
                     </thead>
                     <tbody>
-                      {rentHistory.slice(1).map((t) => (
+                      {sortRows(rentHistory.slice(1), sort, (t: any, k) => k==='date' ? t.toLandlordDate : k==='rent' ? Number(t.toLandlordRentReceived) || 0 : k==='net' ? Number(t.toLandlordNetPaid) || 0 : k==='mode' ? t.toLandLordMode : null).map((t) => (
                         <tr key={t.id} className="border-b">
                           <td className="p-2">{formatDate(t.toLandlordDate)}</td>
                           <td className="p-2">{t.toLandlordRentReceived ?? "-"}</td>

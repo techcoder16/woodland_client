@@ -1,3 +1,4 @@
+import { SortableTh, sortRows, useSort } from "@/components/SortableTh";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { contractorLabel } from "@/utils/contractorLabel";
 import { ChevronDown, ChevronRight } from "lucide-react";
@@ -14,6 +15,7 @@ const money = (value: number | null | undefined) => (value == null ? "-" : `£${
 // Jobs on this property that have a contractor or a cost. The job's own panel
 // (ContractorInvoicePanel) generates and lists its invoices.
 export default function PropertyContractorInvoices({ propertyId }: { propertyId: string }) {
+  const { sort: sort, toggle: toggle } = useSort();
   const { isDepartmentAdmin } = useAuth();
   const canManage = isDepartmentAdmin(Department.Maintenance);
   const [jobs, setJobs] = useState<JobType[]>([]);
@@ -63,17 +65,17 @@ export default function PropertyContractorInvoices({ propertyId }: { propertyId:
               <thead className="bg-muted/40 text-left text-xs text-muted-foreground">
                 <tr>
                   <th className="w-8 px-3 py-3" />
-                  <th className="px-4 py-3 font-medium">Job</th>
-                  <th className="px-4 py-3 font-medium">Contractor</th>
-                  <th className="px-4 py-3 text-right font-medium">Contractor cost</th>
-                  <th className="px-4 py-3 text-right font-medium">Other cost</th>
-                  <th className="px-4 py-3 text-right font-medium">Total chargeable</th>
-                  <th className="px-4 py-3 font-medium">Landlord portal</th>
-                  <th className="px-4 py-3 font-medium">Invoice</th>
+                  <SortableTh sortKey="job" sort={sort} onSort={toggle} className="px-4 py-3 font-medium">Job</SortableTh>
+                  <SortableTh sortKey="contractor" sort={sort} onSort={toggle} className="px-4 py-3 font-medium">Contractor</SortableTh>
+                  <SortableTh sortKey="cost" sort={sort} onSort={toggle} className="px-4 py-3 text-right font-medium">Contractor cost</SortableTh>
+                  <SortableTh sortKey="other" sort={sort} onSort={toggle} className="px-4 py-3 text-right font-medium">Other cost</SortableTh>
+                  <SortableTh sortKey="total" sort={sort} onSort={toggle} className="px-4 py-3 text-right font-medium">Total chargeable</SortableTh>
+                  <SortableTh sortKey="portal" sort={sort} onSort={toggle} className="px-4 py-3 font-medium">Landlord portal</SortableTh>
+                  <SortableTh sortKey="invoice" sort={sort} onSort={toggle} className="px-4 py-3 font-medium">Invoice</SortableTh>
                 </tr>
               </thead>
               <tbody>
-                {rows.map((job) => {
+                {sortRows(rows, sort, (j: any, k) => k==='job' ? j.jobType : k==='contractor' ? j.contractorRef?.name : k==='cost' ? Number(j.totalCost) || 0 : k==='other' ? Number(j.otherCost) || 0 : k==='total' ? (j.totalCharged != null ? Number(j.totalCharged) : null) : k==='portal' ? (j.showOnLandlordPortal ? 'Shown' : 'Hidden') : k==='invoice' ? (j.landlordInvoiceFileId ? 'Generated' : 'None') : null).map((job) => {
                   const isOpen = expandedId === job.id;
                   const otherCost = job.otherCost ?? null;
                   return (

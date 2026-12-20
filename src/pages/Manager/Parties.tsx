@@ -1,3 +1,4 @@
+import { SortableTh, sortRows, useSort } from "@/components/SortableTh";
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { AutoHint } from "@/components/ui/hint";
 import { useAppDispatch, useAppSelector } from "@/redux/reduxHooks";
@@ -41,6 +42,7 @@ import getApi from "@/helper/getApi";
 import { DEFAULT_COOKIE_GETTER } from "@/helper/Cookie";
 
 const Parties = ({ property }: any) => {
+  const { sort, toggle } = useSort();
   const dispatch = useAppDispatch();
 
   const { tenants, totalPages, loading } = useAppSelector(state => state.tenants);
@@ -339,9 +341,9 @@ console.log("Selected Tenants:", selectedTenants);
         <table className="min-w-full border">
           <thead>
             <tr>
-              <th className="px-4 py-2">Name<AutoHint for="Name" /></th>
-              <th className="px-4 py-2">Email<AutoHint for="Email" /></th>
-              <th className="px-4 py-2">Phone<AutoHint for="Phone" /></th>
+              <SortableTh sortKey="name" sort={sort} onSort={toggle} className="px-4 py-2">Name<AutoHint for="Name" /></SortableTh>
+              <SortableTh sortKey="email" sort={sort} onSort={toggle} className="px-4 py-2">Email<AutoHint for="Email" /></SortableTh>
+              <SortableTh sortKey="phone" sort={sort} onSort={toggle} className="px-4 py-2">Phone<AutoHint for="Phone" /></SortableTh>
               <th className="px-4 py-2">Actions<AutoHint for="Actions" /></th>
             </tr>
           </thead>
@@ -351,7 +353,7 @@ console.log("Selected Tenants:", selectedTenants);
                 <td colSpan={4}>Loading...</td>
               </tr>
             ) : tenants.length > 0 ? (
-              tenants.map((tenant: any) => (
+              sortRows(tenants, sort, (t: any, k) => k==='name' ? t.FirstName : k==='email' ? t.Email : k==='phone' ? t.MobileNo : null).map((tenant: any) => (
                 <tr key={tenant.id}>
                   <td className="px-4 py-2">{tenant.FirstName}</td>
                   <td className="px-4 py-2">{tenant.Email}</td>
