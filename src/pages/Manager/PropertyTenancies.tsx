@@ -1,3 +1,4 @@
+import { SortableHead, sortRows, useSort } from "@/components/SortableTh";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Loader2, Plus } from "lucide-react";
@@ -10,6 +11,7 @@ import { statusOf, typeOf, formatRate, fmtDate, toneBadge } from "@/pages/Occupa
 
 /** Occupancy tab = the occupancies linked to this property. */
 export default function PropertyTenancies({ propertyId }: { propertyId: string }) {
+  const { sort: sort, toggle: toggle } = useSort();
   const navigate = useNavigate();
   const meta = useOccupancyMeta();
   const [items, setItems] = useState<any[]>([]);
@@ -52,17 +54,17 @@ export default function PropertyTenancies({ propertyId }: { propertyId: string }
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Reference</TableHead>
-                <TableHead>Occupier</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Move in</TableHead>
-                <TableHead>Move out</TableHead>
-                <TableHead>Rate</TableHead>
-                <TableHead>Status</TableHead>
+                <SortableHead sortKey="reference" sort={sort} onSort={toggle}>Reference</SortableHead>
+                <SortableHead sortKey="occupier" sort={sort} onSort={toggle}>Occupier</SortableHead>
+                <SortableHead sortKey="type" sort={sort} onSort={toggle}>Type</SortableHead>
+                <SortableHead sortKey="in" sort={sort} onSort={toggle}>Move in</SortableHead>
+                <SortableHead sortKey="out" sort={sort} onSort={toggle}>Move out</SortableHead>
+                <SortableHead sortKey="rate" sort={sort} onSort={toggle}>Rate</SortableHead>
+                <SortableHead sortKey="status" sort={sort} onSort={toggle}>Status</SortableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {items.map((o) => {
+              {sortRows(items, sort, (o: any, k) => k==='reference' ? o.reference : k==='occupier' ? nameOf(o) : k==='type' ? (typeOf(meta, o.type)?.label ?? o.type) : k==='in' ? o.moveInDate : k==='out' ? (o.actualMoveOutDate || o.expectedMoveOutDate) : k==='rate' ? Number(o.rateAmount) || null : k==='status' ? (statusOf(meta, o.status)?.label ?? o.status) : null).map((o) => {
                 const status = statusOf(meta, o.status);
                 return (
                   <TableRow key={o.id} className="cursor-pointer" onClick={() => navigate(`/occupancy/${o.id}`)}>

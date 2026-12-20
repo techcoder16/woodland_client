@@ -1,4 +1,5 @@
 // src/pages/Manager/NotesStep.tsx
+import { SortableHead, sortRows, useSort } from "@/components/SortableTh";
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -34,6 +35,7 @@ interface NotesStepProps {
 }
 
 const NotesStep: React.FC<NotesStepProps> = ({ propertyId, property, mode = "edit", drafts = [], onDraftsChange }) => {
+  const { sort: sort, toggle: toggle } = useSort();
   if (mode === "edit") {
     return <Notes propertyId={propertyId} property={property} />;
   }
@@ -152,8 +154,8 @@ const NotesStep: React.FC<NotesStepProps> = ({ propertyId, property, mode = "edi
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Date</TableHead>
-                <TableHead>Content</TableHead>
+                <SortableHead sortKey="date" sort={sort} onSort={toggle}>Date</SortableHead>
+                <SortableHead sortKey="content" sort={sort} onSort={toggle}>Content</SortableHead>
                 <TableHead>Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -165,7 +167,7 @@ const NotesStep: React.FC<NotesStepProps> = ({ propertyId, property, mode = "edi
                   </TableCell>
                 </TableRow>
               ) : (
-                drafts.map((note) => (
+                sortRows(drafts, sort, (n: any, k) => k==='date' ? n.date : k==='content' ? String(n.content ?? '').replace(/<[^>]*>/g, '') : null).map((note) => (
                   <TableRow key={note.localId}>
                     <TableCell>{note.date || "-"}</TableCell>
                     <TableCell className="max-w-xs truncate">{plainText(note.content, { collapseWhitespace: true })}</TableCell>

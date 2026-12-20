@@ -1,3 +1,4 @@
+import { SortableTh, sortRows, useSort } from "@/components/SortableTh";
 import { Fragment, useEffect, useState } from "react";
 import { ChevronDown, ChevronRight, Download, Plus, Trash2 } from "lucide-react";
 import jsPDF from "jspdf";
@@ -66,6 +67,7 @@ function rentPeriodOf(iso: string, dueDay: number) {
 }
 
 export default function DeductionsSection({ propertyId }: { propertyId: string }) {
+  const { sort: sortD, toggle: toggleD } = useSort();
   const { toast } = useToast();
   const [deductions, setDeductions] = useState<Deduction[]>([]);
   const [dueDay, setDueDay] = useState<number | null>(null);
@@ -219,12 +221,12 @@ export default function DeductionsSection({ propertyId }: { propertyId: string }
               <thead className="bg-muted/40 text-left text-xs text-muted-foreground">
                 <tr>
                   <th className="w-8 px-3 py-3" />
-                  <th className="px-4 py-3 font-medium">Date / Period</th>
-                  <th className="px-4 py-3 font-medium">Description</th>
-                  <th className="px-4 py-3 text-right font-medium">Amount</th>
-                  <th className="px-4 py-3 text-right font-medium">Recovered</th>
-                  <th className="px-4 py-3 text-right font-medium">Outstanding</th>
-                  <th className="px-4 py-3 font-medium">Status</th>
+                  <SortableTh sortKey="date" sort={sortD} onSort={toggleD} className="px-4 py-3 font-medium">Date / Period</SortableTh>
+                  <SortableTh sortKey="description" sort={sortD} onSort={toggleD} className="px-4 py-3 font-medium">Description</SortableTh>
+                  <SortableTh sortKey="amount" sort={sortD} onSort={toggleD} className="px-4 py-3 text-right font-medium">Amount</SortableTh>
+                  <SortableTh sortKey="recovered" sort={sortD} onSort={toggleD} className="px-4 py-3 text-right font-medium">Recovered</SortableTh>
+                  <SortableTh sortKey="outstanding" sort={sortD} onSort={toggleD} className="px-4 py-3 text-right font-medium">Outstanding</SortableTh>
+                  <SortableTh sortKey="status" sort={sortD} onSort={toggleD} className="px-4 py-3 font-medium">Status</SortableTh>
                 </tr>
               </thead>
               <tbody>
@@ -251,7 +253,7 @@ export default function DeductionsSection({ propertyId }: { propertyId: string }
                     </td>
                   </tr>
                 )}
-                {deductions.map((d) => {
+                {sortRows(deductions, sortD, (d: any, k) => k==='date' ? d.date : k==='description' ? d.description : k==='amount' ? Number(d.amount) || 0 : k==='recovered' ? Number(d.recovered) || 0 : k==='outstanding' ? Number(d.outstanding) || 0 : k==='status' ? paidStatus(d) : null).map((d) => {
                   const isOpen = expanded.has(d.id);
                   return (
                     <Fragment key={d.id}>

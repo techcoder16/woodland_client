@@ -1,3 +1,4 @@
+import { SortableTh, sortRows, useSort } from "@/components/SortableTh";
 import { useEffect, useState } from "react";
 import { AutoHint } from "@/components/ui/hint";
 import { useNavigate } from "react-router-dom";
@@ -18,6 +19,7 @@ const STATUS_BADGE: Record<string, string> = {
 };
 
 export default function PropertyMaintenance({ propertyId }: { propertyId: string }) {
+  const { sort, toggle } = useSort();
   const navigate = useNavigate();
   const [jobTypes, setJobTypes] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -53,10 +55,10 @@ export default function PropertyMaintenance({ propertyId }: { propertyId: string
         <div className="overflow-hidden rounded-lg border">
           <table className="w-full text-sm">
             <thead className="bg-muted/40 text-left text-xs text-muted-foreground">
-              <tr><th className="px-4 py-2.5">Created</th><th className="px-4 py-2.5">Job</th><th className="px-4 py-2.5">Priority<AutoHint for="Priority" /></th><th className="px-4 py-2.5">Due date<AutoHint for="Due date" /></th><th className="px-4 py-2.5">Status<AutoHint for="Status" /></th></tr>
+              <tr><SortableTh sortKey="Created" sort={sort} onSort={toggle} className="px-4 py-2.5">Created</SortableTh><SortableTh sortKey="Job" sort={sort} onSort={toggle} className="px-4 py-2.5">Job</SortableTh><SortableTh sortKey="Priority" sort={sort} onSort={toggle} className="px-4 py-2.5">Priority<AutoHint for="Priority" /></SortableTh><SortableTh sortKey="Due date" sort={sort} onSort={toggle} className="px-4 py-2.5">Due date<AutoHint for="Due date" /></SortableTh><SortableTh sortKey="Status" sort={sort} onSort={toggle} className="px-4 py-2.5">Status<AutoHint for="Status" /></SortableTh></tr>
             </thead>
             <tbody>
-              {jobTypes.map((j: any) => (
+              {sortRows(jobTypes, sort, (j: any, k) => k==='Created' ? j.createdAt : k==='Job' ? j.jobType : k==='Priority' ? j.priority : k==='Due date' ? j.dueDate : k==='Status' ? j.status : null).map((j: any) => (
                 <tr key={j.id} className="border-t">
                   <td className="px-4 py-2.5 whitespace-nowrap">{formatLondonDate(j.createdAt)}</td>
                   <td className="px-4 py-2.5">

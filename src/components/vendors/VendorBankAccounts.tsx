@@ -1,6 +1,7 @@
 // A landlord's bank accounts: list, add, edit, remove and choose the default.
 // The default is offered first on landlord payments; a property remembers the
 // account its last payment went to.
+import { SortableTh, sortRows, useSort } from "@/components/SortableTh";
 import { useCallback, useEffect, useState } from "react";
 import { Pencil, Plus, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -35,6 +36,7 @@ export async function fetchVendorBankAccounts(vendorId: string): Promise<VendorB
 }
 
 export default function VendorBankAccounts({ vendorId, editable = true }: { vendorId: string; editable?: boolean }) {
+  const { sort: sort, toggle: toggle } = useSort();
   const [accounts, setAccounts] = useState<VendorBankAccount[] | null>(null);
   const [editing, setEditing] = useState<VendorBankAccount | "new" | null>(null);
   const [draft, setDraft] = useState<Draft>(EMPTY);
@@ -117,16 +119,16 @@ export default function VendorBankAccounts({ vendorId, editable = true }: { vend
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b text-left text-xs text-muted-foreground">
-                <th className="py-2 pr-3 font-medium">Bank name</th>
-                <th className="py-2 pr-3 font-medium">Account name</th>
-                <th className="py-2 pr-3 font-medium">Sort code</th>
-                <th className="py-2 pr-3 font-medium">Account number</th>
+                <SortableTh sortKey="bankName" sort={sort} onSort={toggle} className="py-2 pr-3 font-medium">Bank name</SortableTh>
+                <SortableTh sortKey="accountName" sort={sort} onSort={toggle} className="py-2 pr-3 font-medium">Account name</SortableTh>
+                <SortableTh sortKey="sortCode" sort={sort} onSort={toggle} className="py-2 pr-3 font-medium">Sort code</SortableTh>
+                <SortableTh sortKey="accountNumber" sort={sort} onSort={toggle} className="py-2 pr-3 font-medium">Account number</SortableTh>
                 <th className="py-2 pr-3 font-medium" />
                 {editable && <th className="py-2 text-right font-medium">Actions</th>}
               </tr>
             </thead>
             <tbody>
-              {accounts.map((a) => (
+              {sortRows(accounts, sort, (a: any, k) => a[k]).map((a) => (
                 <tr key={a.id} className="border-b last:border-0">
                   <td className="py-2 pr-3">{a.bankName || "-"}</td>
                   <td className="py-2 pr-3">{a.accountName || "-"}</td>

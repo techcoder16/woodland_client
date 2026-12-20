@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { SortableHead, sortRows, useSort } from '@/components/SortableTh';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -179,6 +180,16 @@ const PermissionManagement: React.FC = () => {
       (screen?.name && screen.name.toLowerCase().includes(searchTerm.toLowerCase())) ||
       (screen?.route && screen.route.toLowerCase().includes(searchTerm.toLowerCase()))
     );
+  });
+  const { sort: sortP, toggle: toggleP } = useSort();
+  const { sort: sortS, toggle: toggleS } = useSort();
+  const sortedScreens = sortRows(screens, sortS, (sc: any, k) => k === 'created' ? (sc.createdAt ? new Date(sc.createdAt).getTime() : null) : sc[k]);
+  const sortedPermissions = sortRows(filteredPermissions, sortP, (p: any, k) => {
+    const u = users.find((x: any) => x.id === p.userId);
+    const sc = screens.find((x: any) => x.id === p.screenId);
+    return k === 'user' ? `${u?.first_name ?? ''} ${u?.last_name ?? ''}`.trim()
+      : k === 'screen' ? sc?.name : k === 'route' ? sc?.route : k === 'status' ? sc?.status
+      : k === 'created' ? (p.createdAt ? new Date(p.createdAt).getTime() : null) : null;
   });
 
   if (!isAdmin) {
@@ -451,10 +462,10 @@ const PermissionManagement: React.FC = () => {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>User</TableHead>
-                    <TableHead>Screen</TableHead>
-                    <TableHead>Route</TableHead>
-                    <TableHead>Created</TableHead>
+                    <SortableHead sortKey="user" sort={sortP} onSort={toggleP}>User</SortableHead>
+                    <SortableHead sortKey="screen" sort={sortP} onSort={toggleP}>Screen</SortableHead>
+                    <SortableHead sortKey="route" sort={sortP} onSort={toggleP}>Route</SortableHead>
+                    <SortableHead sortKey="created" sort={sortP} onSort={toggleP}>Created</SortableHead>
                     <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -464,7 +475,7 @@ const PermissionManagement: React.FC = () => {
                       <TableCell colSpan={5} className="text-center">Loading...</TableCell>
                     </TableRow>
                   ) : filteredPermissions.length > 0 ? (
-                    filteredPermissions.map((permission) => {
+                    sortedPermissions.map((permission) => {
                       const user = users.find(u => u.id === permission.userId);
                       const screen = screens.find(s => s.id === permission.screenId);
                       return (
@@ -595,11 +606,11 @@ const PermissionManagement: React.FC = () => {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Description</TableHead>
-                    <TableHead>Route</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Created</TableHead>
+                    <SortableHead sortKey="name" sort={sortS} onSort={toggleS}>Name</SortableHead>
+                    <SortableHead sortKey="description" sort={sortS} onSort={toggleS}>Description</SortableHead>
+                    <SortableHead sortKey="route" sort={sortS} onSort={toggleS}>Route</SortableHead>
+                    <SortableHead sortKey="status" sort={sortS} onSort={toggleS}>Status</SortableHead>
+                    <SortableHead sortKey="created" sort={sortS} onSort={toggleS}>Created</SortableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -608,7 +619,7 @@ const PermissionManagement: React.FC = () => {
                       <TableCell colSpan={5} className="text-center">Loading...</TableCell>
                     </TableRow>
                   ) : screens.length > 0 ? (
-                    screens.map((screen) => (
+                    sortedScreens.map((screen) => (
                       <TableRow key={screen.id}>
                         <TableCell className="font-medium">{screen.name}</TableCell>
                         <TableCell>{screen.description}</TableCell>

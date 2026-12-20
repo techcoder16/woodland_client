@@ -1,4 +1,5 @@
 // src/components/SupplierInventory.tsx
+import { SortableHead, sortRows, useSort } from "@/components/SortableTh";
 import React, { useEffect, useState } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { z } from "zod";
@@ -97,6 +98,7 @@ interface SupplierInventoryProps {
 }
 
 const SupplierInventory: React.FC<SupplierInventoryProps> = ({ propertyId }) => {
+  const { sort: sort, toggle: toggle } = useSort();
   const dispatch = useDispatch<any>();
   const { supplier } = useAppSelector(state => state.supplierData);
   const [isInventoryModalOpen, setIsInventoryModalOpen] = useState(false);
@@ -297,16 +299,16 @@ const SupplierInventory: React.FC<SupplierInventoryProps> = ({ propertyId }) => 
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Location</TableHead>
-                        <TableHead>Quantity</TableHead>
-                        <TableHead>Condition</TableHead>
-                        <TableHead>Detail</TableHead>
+                        <SortableHead sortKey="location" sort={sort} onSort={toggle}>Location</SortableHead>
+                        <SortableHead sortKey="quantity" sort={sort} onSort={toggle}>Quantity</SortableHead>
+                        <SortableHead sortKey="condition" sort={sort} onSort={toggle}>Condition</SortableHead>
+                        <SortableHead sortKey="detail" sort={sort} onSort={toggle}>Detail</SortableHead>
                         <TableHead>Image</TableHead>
                         <TableHead>Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {inventoryFields.map((field, index) => (
+                      {sortRows(inventoryFields.map((f, i) => ({ f, i })), sort, (x: any, k) => k==='location' ? x.f.location : k==='quantity' ? Number(x.f.quantity) || 0 : k==='condition' ? x.f.condition : k==='detail' ? x.f.detail : null).map(({ f: field, i: index }) => (
                         <TableRow key={field.id}>
                           <TableCell>{field.location}</TableCell>
                           <TableCell>{field.quantity}</TableCell>

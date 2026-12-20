@@ -2,6 +2,7 @@
 // contractor's bill — added line by line, with or without a contractor. The
 // lines add up to the job's "other cost"; with the contractor cost and markup
 // that gives what the landlord is charged.
+import { SortableTh, sortRows, useSort } from "@/components/SortableTh";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Download, Eye, Mail, Paperclip, Plus, Trash2 } from "lucide-react";
@@ -43,6 +44,7 @@ interface Props {
 }
 
 export default function JobPaymentsPanel({ job, canManage, onChanged }: Props) {
+  const { sort: sort, toggle: toggle } = useSort();
   const [payments, setPayments] = useState<JobPayment[] | null>(null);
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState({ date: today(), description: "", amount: "", markup: "", markupType: "percent" as "percent" | "amount" });
@@ -160,13 +162,13 @@ export default function JobPaymentsPanel({ job, canManage, onChanged }: Props) {
         <table className="w-full text-sm">
           <thead className="text-left text-xs text-muted-foreground">
             <tr className="border-b">
-              <th className="py-2 pr-3 font-medium">Date</th>
-              <th className="py-2 pr-3 font-medium">Description</th>
-              <th className="py-2 pr-3 text-right font-medium">Amount</th>
-              <th className="py-2 pr-3 text-right font-medium">Markup</th>
-              <th className="py-2 pr-3 text-right font-medium">To landlord</th>
+              <SortableTh sortKey="date" sort={sort} onSort={toggle} className="py-2 pr-3 font-medium">Date</SortableTh>
+              <SortableTh sortKey="description" sort={sort} onSort={toggle} className="py-2 pr-3 font-medium">Description</SortableTh>
+              <SortableTh sortKey="amount" sort={sort} onSort={toggle} className="py-2 pr-3 text-right font-medium">Amount</SortableTh>
+              <SortableTh sortKey="markup" sort={sort} onSort={toggle} className="py-2 pr-3 text-right font-medium">Markup</SortableTh>
+              <SortableTh sortKey="landlord" sort={sort} onSort={toggle} className="py-2 pr-3 text-right font-medium">To landlord</SortableTh>
               <th className="py-2 pr-3 font-medium">PDF</th>
-              <th className="py-2 pr-3 font-medium">Added by</th>
+              <SortableTh sortKey="by" sort={sort} onSort={toggle} className="py-2 pr-3 font-medium">Added by</SortableTh>
               <th className="py-2" />
             </tr>
           </thead>
@@ -223,7 +225,7 @@ export default function JobPaymentsPanel({ job, canManage, onChanged }: Props) {
             ) : payments.length === 0 && !adding ? (
               <tr><td colSpan={8} className="py-6 text-center text-muted-foreground">No invoices yet. Press + to add one.</td></tr>
             ) : (
-              payments.map((p) => (
+              sortRows(payments, sort, (p: any, k) => k==='date' ? p.date : k==='description' ? p.description : k==='amount' ? Number(p.amount) || 0 : k==='markup' ? (Number(p.markupAmount) || Number(p.markupPercent) || 0) : k==='landlord' ? toLandlord(p) : k==='by' ? (p.createdByName ?? p.addedBy) : null).map((p) => (
                 <tr key={p.id} className="border-b last:border-0">
                   <td className="py-2 pr-3 whitespace-nowrap">{dateLabel(p.date)}</td>
                   <td className="py-2 pr-3">{p.description}</td>

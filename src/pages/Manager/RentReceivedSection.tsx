@@ -1,5 +1,6 @@
 // Rent Received: incoming payments (from occupiers, companies or councils) for
 // one property. Each row is the part of a payment allocated to this property.
+import { SortableTh, sortRows, useSort } from "@/components/SortableTh";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Download } from "lucide-react";
@@ -12,6 +13,7 @@ import { formatPeriod, money, rentPeriodRange, type IncomingPayment } from "../F
 const dmy = (v: string) => new Date(v).toLocaleDateString("en-GB");
 
 export default function RentReceivedSection({ propertyId }: { propertyId: string }) {
+  const { sort: sort, toggle: toggle } = useSort();
   const navigate = useNavigate();
   const [payments, setPayments] = useState<IncomingPayment[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -73,12 +75,12 @@ export default function RentReceivedSection({ propertyId }: { propertyId: string
             <thead className="bg-muted/40 text-left text-xs text-muted-foreground">
               <tr>
                 {["Date", "Reference", "Payer", "Property", "Rent period", "Amount"].map((h) => (
-                  <th key={h} className={`px-4 py-3 font-medium ${h === "Amount" ? "text-right" : ""}`}>{h}</th>
+                  <SortableTh key={h} sortKey={h} sort={sort} onSort={toggle} className={`px-4 py-3 font-medium ${h === "Amount" ? "text-right" : ""}`}>{h}</SortableTh>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {rows.map((r) => (
+              {sortRows(rows, sort, (r: any, k) => k==='Date' ? r.payment.paymentDate : k==='Reference' ? r.payment.reference : k==='Payer' ? r.payment.payerName : k==='Property' ? r.address : k==='Rent period' ? (r.payment.rentPeriodFrom || r.months?.[0]) : k==='Amount' ? Number(r.amount) || 0 : null).map((r) => (
                 <tr key={r.payment.id} className="cursor-pointer border-t hover:bg-muted/30" onClick={() => navigate(`/finance/incoming-payments?payment=${r.payment.id}`)}>
                   <td className="px-4 py-3 whitespace-nowrap">{dmy(r.payment.paymentDate)}</td>
                   <td className="px-4 py-3 font-mono text-xs text-primary">{r.payment.reference}</td>

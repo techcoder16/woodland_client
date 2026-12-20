@@ -1,5 +1,6 @@
 // Property > Keys: each key's number and the office it's kept at, with an
 // activity log underneath (who took it, when it was collected and returned).
+import { SortableTh, sortRows, useSort } from "@/components/SortableTh";
 import { useCallback, useEffect, useState } from "react";
 import { KeyRound, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -36,6 +37,7 @@ const toIso = (day: string) => (day ? new Date(`${day}T00:00:00Z`).toISOString()
 const EMPTY_ACTIVITY = { activity: "", assignedTo: "", dateCollected: "", dateReturned: "", notes: "" };
 
 export default function PropertyKeys({ propertyId }: { propertyId: string }) {
+  const { sort: sort, toggle: toggle } = useSort();
   const [keys, setKeys] = useState<PropertyKey[] | null>(null);
   const [keyForm, setKeyForm] = useState<{ id?: string; keyNumber: string; location: string } | null>(null);
   const [activityForm, setActivityForm] = useState<{ keyId: string; id?: string } & typeof EMPTY_ACTIVITY | null>(null);
@@ -140,12 +142,12 @@ export default function PropertyKeys({ propertyId }: { propertyId: string }) {
                   <thead className="bg-muted/40 text-left text-xs text-muted-foreground">
                     <tr>
                       {["Activity", "Assigned to", "Date collected", "Date returned", "Notes", ""].map((h) => (
-                        <th key={h} className="px-4 py-2.5 font-medium">{h}</th>
+                        h ? <SortableTh key={h} sortKey={h} sort={sort} onSort={toggle} className="px-4 py-2.5 font-medium">{h}</SortableTh> : <th key="actions" className="px-4 py-2.5" />
                       ))}
                     </tr>
                   </thead>
                   <tbody>
-                    {key.activities.map((a) => (
+                    {sortRows(key.activities, sort, (a: any, k) => k==='Activity' ? a.activity : k==='Assigned to' ? a.assignedTo : k==='Date collected' ? a.dateCollected : k==='Date returned' ? a.dateReturned : k==='Notes' ? a.notes : null).map((a) => (
                       <tr key={a.id} className="border-t align-top">
                         <td className="px-4 py-2.5 font-medium">{a.activity}</td>
                         <td className="px-4 py-2.5">{a.assignedTo || "-"}</td>

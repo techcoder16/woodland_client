@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { TableHead } from "@/components/ui/table";
 
 export type SortDir = "asc" | "desc";
 export type SortState = { sortBy?: string; sortOrder?: SortDir };
@@ -52,5 +53,24 @@ export function SortableTh({ sortKey, sort, onSort, className, children, ...rest
         <Icon className={cn("h-3 w-3", active ? "opacity-100" : "opacity-40")} />
       </span>
     </th>
+  );
+}
+
+// Same as SortableTh, but renders the shadcn <TableHead> so it matches those tables.
+export function SortableHead({ sortKey, sort, onSort, className, children, ...rest }: Props) {
+  const active = sort.sortBy === sortKey;
+  const Icon = !active ? ArrowUpDown : sort.sortOrder === "desc" ? ArrowDown : ArrowUp;
+  return (
+    <TableHead
+      {...rest}
+      className={cn(className, "cursor-pointer select-none")}
+      aria-sort={active ? (sort.sortOrder === "desc" ? "descending" : "ascending") : "none"}
+      onClick={() => onSort(sortKey)}
+    >
+      <span className="inline-flex items-center gap-1 hover:text-foreground">
+        {children}
+        <Icon className={cn("h-3 w-3", active ? "opacity-100" : "opacity-40")} />
+      </span>
+    </TableHead>
   );
 }
