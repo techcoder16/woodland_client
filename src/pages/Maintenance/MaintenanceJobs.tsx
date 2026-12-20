@@ -93,7 +93,7 @@ const MaintenanceJobs = () => {
   useEffect(() => {
     const timer = setInterval(() => {
       if (document.visibilityState === "visible") dispatch(fetchJobTypes({ page, limit: 50, assigned: true, visitDate, ...sort }));
-    }, 10_000);
+    }, 5_000);
     return () => clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch, filter, page, sort]);
