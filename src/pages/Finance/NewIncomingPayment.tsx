@@ -1,3 +1,4 @@
+import { SortableTh, sortRows, useSort } from "@/components/SortableTh";
 import { useEffect, useMemo, useState } from "react";
 import { AutoHint } from "@/components/ui/hint";
 import StoredImage from "@/components/StoredImage";
@@ -79,6 +80,8 @@ type CouncilOption = { id: string; name: string; email?: string | null; occupanc
 const NO_COUNCIL = "none";
 
 export default function NewIncomingPayment() {
+  const { sort: sortB, toggle: toggleB } = useSort();
+  const { sort: sortI, toggle: toggleI } = useSort();
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -467,12 +470,12 @@ export default function NewIncomingPayment() {
                         <thead className="sticky top-0 bg-muted/60 text-left text-xs text-muted-foreground">
                           <tr>
                             {["Occupancy Ref", "Tenant", "Property", "Paid By", "Start", "Rent", `Due ${formatPeriod(period)}`, "Received", "Outstanding", "Arrears"].map((h) => (
-                              <th key={h} className="px-3 py-2 font-medium whitespace-nowrap">{h}</th>
+                              <SortableTh key={h} sortKey={h} sort={sortI} onSort={toggleI} className="px-3 py-2 font-medium whitespace-nowrap">{h}</SortableTh>
                             ))}
                           </tr>
                         </thead>
                         <tbody>
-                          {individual.options.map((o) => (
+                          {sortRows(individual.options, sortI, (o: any, k) => k==='Occupancy Ref' ? o.reference : k==='Tenant' ? o.tenantName : k==='Property' ? o.property?.addressLine1 : k==='Paid By' ? (o.tenancyType === 'Private' ? o.payerName : o.tenancyType) : k==='Start' ? o.moveInDate : k==='Rent' ? Number(o.rateAmount) || 0 : k.startsWith('Due ') ? Number(o.rentDue) || 0 : k==='Received' ? Number(o.previouslyReceived) || 0 : k==='Outstanding' ? Number(o.outstanding) || 0 : k==='Arrears' ? Number(o.arrears) || 0 : null).map((o) => (
                             <tr
                               key={o.id}
                               onClick={() => setOccupancy(o)}
@@ -620,20 +623,20 @@ export default function NewIncomingPayment() {
                 <thead className="sticky top-0 bg-muted text-left text-xs text-muted-foreground">
                   <tr>
                     <th className="w-8 px-3 py-2" />
-                    <th className="px-3 py-2 font-medium">Property</th>
-                    <th className="px-3 py-2 font-medium">Occupancy</th>
-                    <th className="px-3 py-2 font-medium">Tenant</th>
-                    <th className="px-3 py-2 font-medium">Paid By</th>
-                    <th className="px-3 py-2 text-right font-medium">Rent Due</th>
-                    <th className="px-3 py-2 text-right font-medium">Prev. Received</th>
-                    <th className="px-3 py-2 text-right font-medium">Outstanding</th>
-                    <th className="px-3 py-2 text-right font-medium">Allocate (£)</th>
+                    <SortableTh sortKey="Property" sort={sortB} onSort={toggleB} className="px-3 py-2 font-medium">Property</SortableTh>
+                    <SortableTh sortKey="Occupancy" sort={sortB} onSort={toggleB} className="px-3 py-2 font-medium">Occupancy</SortableTh>
+                    <SortableTh sortKey="Tenant" sort={sortB} onSort={toggleB} className="px-3 py-2 font-medium">Tenant</SortableTh>
+                    <SortableTh sortKey="Paid By" sort={sortB} onSort={toggleB} className="px-3 py-2 font-medium">Paid By</SortableTh>
+                    <SortableTh sortKey="Rent Due" sort={sortB} onSort={toggleB} className="px-3 py-2 text-right font-medium">Rent Due</SortableTh>
+                    <SortableTh sortKey="Prev. Received" sort={sortB} onSort={toggleB} className="px-3 py-2 text-right font-medium">Prev. Received</SortableTh>
+                    <SortableTh sortKey="Outstanding" sort={sortB} onSort={toggleB} className="px-3 py-2 text-right font-medium">Outstanding</SortableTh>
+                    <SortableTh sortKey="Allocate (£)" sort={sortB} onSort={toggleB} className="px-3 py-2 text-right font-medium">Allocate (£)</SortableTh>
                     <th className="px-3 py-2 text-right font-medium" title="Still unpaid for this month once this payment is saved">Balance After</th>
-                    <th className="px-3 py-2 text-right font-medium" title="Unpaid from earlier months">Arrears</th>
+                    <SortableTh sortKey="Arrears" sort={sortB} onSort={toggleB} className="px-3 py-2 text-right font-medium" title="Unpaid from earlier months">Arrears</SortableTh>
                   </tr>
                 </thead>
                 <tbody>
-                  {tableRows.map((o) => {
+                  {sortRows(tableRows, sortB, (o: any, k) => k==='Property' ? o.property?.addressLine1 : k==='Occupancy' ? o.reference : k==='Tenant' ? o.tenantName : k==='Paid By' ? o.tenancyType : k==='Rent Due' ? Number(o.rentDue) || 0 : k==='Prev. Received' ? Number(o.previouslyReceived) || 0 : k==='Outstanding' ? Number(o.outstanding) || 0 : k==='Allocate (£)' ? Number(allocations[o.id]) || 0 : k==='Arrears' ? Number(o.arrears) || 0 : null).map((o) => {
                     const checked = o.id in allocations;
                     return (
                       <tr key={o.id} className={`border-t ${checked ? "bg-primary/5" : ""}`}>
