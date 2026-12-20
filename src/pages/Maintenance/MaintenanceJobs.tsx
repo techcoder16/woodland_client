@@ -1,7 +1,7 @@
 ﻿// Assigned contractor jobs, filtered by visit day. Staff use this to check
 // tomorrow's visits, message contractors, and close jobs off.
 import { contractorLabel, jobStatusLabel } from "@/utils/contractorLabel";
-import { SortableTh, sortRows, useSort } from "@/components/SortableTh";
+import { SortableTh, useSort } from "@/components/SortableTh";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -64,6 +64,7 @@ const MaintenanceJobs = () => {
 
   const [filter, setFilter] = useState<JobsFilter>("tomorrow");
   const [page, setPage] = useState(1);
+  const { sort, toggle } = useSort();
   const [notCompleteJob, setNotCompleteJob] = useState<JobType | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -76,24 +77,26 @@ const MaintenanceJobs = () => {
     setPage(1);
   };
 
+  useEffect(() => setPage(1), [sort]);
+
   const reload = () => {
-    dispatch(fetchJobTypes({ page, limit: 50, assigned: true, visitDate }));
+    dispatch(fetchJobTypes({ page, limit: 50, assigned: true, visitDate, ...sort }));
   };
 
   useEffect(() => {
-    dispatch(fetchJobTypes({ page, limit: 50, assigned: true, visitDate }));
+    dispatch(fetchJobTypes({ page, limit: 50, assigned: true, visitDate, ...sort }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dispatch, filter, page]);
+  }, [dispatch, filter, page, sort]);
 
   // Pick up landlord replies (the red bar) without a manual reload: refresh
   // every 10 seconds while this tab is on screen.
   useEffect(() => {
     const timer = setInterval(() => {
-      if (document.visibilityState === "visible") dispatch(fetchJobTypes({ page, limit: 50, assigned: true, visitDate }));
+      if (document.visibilityState === "visible") dispatch(fetchJobTypes({ page, limit: 50, assigned: true, visitDate, ...sort }));
     }, 10_000);
     return () => clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dispatch, filter, page]);
+  }, [dispatch, filter, page, sort]);
 
   const runRowAction = async (job: JobType, action: () => Promise<unknown>, successMessage: string) => {
     if (!job.id) return;
@@ -109,9 +112,8 @@ const MaintenanceJobs = () => {
     }
   };
 
-  const { sort, toggle } = useSort();
   const sorted = sort.sortBy
-    ? sortRows(jobTypes, sort, (j, k) => ({ visit: visitSortKey(j) === Number.POSITIVE_INFINITY ? null : visitSortKey(j), created: j.createdAt, property: formatJobAddress(j.property), job: j.description, priority: j.priority, contractor: j.contractorRef?.name, due: jobDueValue(j), status: j.status })[k])
+    ? jobTypes
     : [...jobTypes].sort((a, b) => visitSortKey(a) - visitSortKey(b));
 
   return (
