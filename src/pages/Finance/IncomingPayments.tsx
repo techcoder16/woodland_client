@@ -13,6 +13,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { useAuth } from "@/context/AuthContext";
 import { del, get } from "@/helper/api";
 import { formatPropertyReference } from "@/utils/propertyReference";
+import IncomingDue from "./IncomingDue";
 import { formatPeriod, IncomingPayment, money, PAYER_TABS, rentPeriodRange } from "./incomingPaymentShared";
 
 type ListResponse = { items: IncomingPayment[]; total: number; page: number; totalPages: number };
@@ -25,6 +26,9 @@ export default function IncomingPayments() {
   // Super User / Admin may delete; Finance records but doesn't delete (matches the server).
   const { canApproveTransactions: canDelete } = useAuth();
 
+  const [searchParams, setSearchParams] = useSearchParams();
+  const view = searchParams.get("view") === "council" ? "council" : searchParams.get("view") === "history" ? "history" : "private";
+  const setView = (v: string) => setSearchParams((p) => { const n = new URLSearchParams(p); n.set("view", v); n.delete("payment"); return n; });
   const [payerKind, setPayerKind] = useState("");
   const [search, setSearch] = useState("");
   const [from, setFrom] = useState("");
@@ -35,7 +39,6 @@ export default function IncomingPayments() {
   const [loading, setLoading] = useState(false);
   const [viewing, setViewing] = useState<IncomingPayment | null>(null);
   // ?payment=<id> (from a property's Rent Received list) opens that payment.
-  const [searchParams] = useSearchParams();
   const linkedPaymentId = searchParams.get("payment");
   useEffect(() => {
     if (!linkedPaymentId) return;
@@ -95,7 +98,23 @@ export default function IncomingPayments() {
           </div>
         </div>
 
-        <div className="surface overflow-hidden">
+        <div className="flex flex-wrap gap-1 border-b">
+          {([["private", "Private payments"], ["council", "Council payments"], ["history", "Payment history"]] as const).map(([v, label]) => (
+            <button
+              key={v}
+              type="button"
+              onClick={() => setView(v)}
+              className={`-mb-px border-b-2 px-4 pb-2.5 text-sm transition ${(linkedPaymentId ? "history" : view) === v ? "border-primary font-medium text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {!linkedPaymentId && view === "private" && <IncomingDue kind="private" />}
+        {!linkedPaymentId && view === "council" && <IncomingDue kind="council" />}
+
+        <div className={`surface overflow-hidden ${!linkedPaymentId && view !== "history" ? "hidden" : ""}`}>
           <div className="flex flex-wrap gap-1 border-b px-4 pt-3">
             {PAYER_TABS.map((tab) => (
               <button
