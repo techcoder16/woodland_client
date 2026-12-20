@@ -114,7 +114,7 @@ const JobLandlordEmails = ({ jobId, reloadKey, canManage = false, onSent }: { jo
     void checkReplies(true);
     const timer = setInterval(() => {
       void checkReplies(true);
-    }, 10000);
+    }, 5000);
     return () => clearInterval(timer);
   }, [checkReplies]);
 

@@ -197,6 +197,17 @@ const MaintenanceList = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch, currentPage]);
 
+  // A landlord's reply (the red bar) and status changes show without a manual
+  // reload: refresh the current page every 5 seconds while this tab is on screen.
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible") {
+        dispatch(fetchJobTypes({ page: currentPage, limit: 20, status: statusFilter || undefined, search: debouncedSearch || undefined, ...sort }));
+      }
+    }, 5_000);
+    return () => clearInterval(timer);
+  }, [dispatch, currentPage, statusFilter, debouncedSearch, sort]);
+
   // Saved office hours / critical times (Settings > Maintenance) for the due-date preview.
   const [slaLoaded, setSlaLoaded] = useState(0);
   useEffect(() => {
